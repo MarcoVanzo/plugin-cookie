@@ -5,7 +5,7 @@ export const TESTI = {
     it: {
         titolo: 'Cookie su {sito}',
         intro: 'Usiamo cookie tecnici, necessari al sito. Con il tuo consenso usiamo anche {cosa}. '
-            + 'Chiudere o rifiutare non limita il sito; puoi cambiare idea quando vuoi da «Rivedi le tue scelte sui cookie».',
+            + 'Chiudendo con la X o rifiutando restano attivi solo i cookie tecnici e il sito funziona lo stesso; puoi cambiare idea quando vuoi da «Rivedi le tue scelte sui cookie».',
         cosa_statistiche: 'strumenti di statistica per contare le visite',
         cosa_marketing: 'strumenti di marketing per misurare la pubblicità',
         e: 'e',
@@ -61,7 +61,7 @@ export const TESTI = {
     en: {
         titolo: 'Cookies on {sito}',
         intro: 'We use technical cookies that the site needs. With your consent we also use {cosa}. '
-            + 'Closing or rejecting does not limit the site; you can change your mind at any time from “Review your cookie choices”.',
+            + 'If you close with the X or reject, only technical cookies stay active and the site works just the same; you can change your mind at any time from “Review your cookie choices”.',
         cosa_statistiche: 'analytics tools to count visits',
         cosa_marketing: 'marketing tools to measure advertising',
         e: 'and',
