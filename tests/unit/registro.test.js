@@ -1,0 +1,63 @@
+// Endpoint PHP del registro: origini, CORS, metodi e validazione. Senza database raggiungibile
+// una richiesta valida arriva fino all'INSERT e risponde 500 (la scrittura si prova sul DB vero).
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { spawn, execSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+let php = true;
+try { execSync('php -v', { stdio: 'ignore' }); } catch { php = false; }
+
+const PORTA = 4398;
+const URL_ = `http://127.0.0.1:${PORTA}/consenso.php`;
+const ORIGINE = 'https://www.esempio.it';
+const valido = { id: '0123456789abcdef0123456789abcdef', sito: 'www.esempio.it', versione: '2026-12a', informativa: '1.0', statistiche: true, marketing: false, azione: 'accetta' };
+let server;
+
+describe.skipIf(!php)('consenso.php', () => {
+    beforeAll(async () => {
+        const dir = mkdtempSync(join(tmpdir(), 'consenso-'));
+        mkdirSync(join(dir, 'pub'));
+        copyFileSync('server/php/consenso.php', join(dir, 'pub', 'consenso.php'));
+        writeFileSync(join(dir, 'config-consenso.php'), `<?php return ['dsn'=>'mysql:host=127.0.0.1;port=1;dbname=x','utente'=>'x','password'=>'x','siti'=>['www.esempio.it'],'origini'=>['${ORIGINE}'],'limite_ora'=>4,'sale'=>'s','cartella_limiti'=>'${dir}'];`);
+        server = spawn('php', ['-S', `127.0.0.1:${PORTA}`, '-t', join(dir, 'pub')], { stdio: 'ignore' });
+        await new Promise((r) => setTimeout(r, 600));
+    });
+    afterAll(() => server && server.kill());
+
+    const invia = (corpo, headers = { Origin: ORIGINE }, metodo = 'POST') =>
+        fetch(URL_, { method: metodo, headers: { 'Content-Type': 'application/json', ...headers }, body: metodo === 'POST' ? JSON.stringify(corpo) : undefined });
+
+    it('senza Origin o con un\'origine non ammessa: 403', async () => {
+        expect((await invia(valido, {})).status).toBe(403);
+        expect((await invia(valido, { Origin: 'https://cattivo.example' })).status).toBe(403);
+        expect((await invia(valido, { Origin: 'https://www.esempio.it:8443' })).status).toBe(403);
+    });
+
+    it('preflight CORS per le origini ammesse', async () => {
+        const r = await fetch(URL_, { method: 'OPTIONS', headers: { Origin: ORIGINE } });
+        expect(r.status).toBe(204);
+        expect(r.headers.get('access-control-allow-origin')).toBe(ORIGINE);
+        expect(r.headers.get('access-control-allow-headers')).toContain('Content-Type');
+    });
+
+    it('metodo diverso da POST: 405', async () => {
+        expect((await invia(null, { Origin: ORIGINE }, 'GET')).status).toBe(405);
+    });
+
+    it('campi non validi: 400', async () => {
+        for (const cattivo of [
+            { ...valido, id: 'abc' }, { ...valido, sito: 'altro.it' }, { ...valido, azione: 'boh' },
+            { ...valido, statistiche: 'si' }, { ...valido, versione: 'a b' }, { ...valido, informativa: '<x>' },
+        ]) {
+            expect((await invia(cattivo)).status).toBe(400);
+        }
+    });
+
+    it('richiesta valida: arriva al database (qui assente: 500), poi il limite orario: 429', async () => {
+        const esiti = [];
+        for (let i = 0; i < 5; i++) esiti.push((await invia(valido)).status);
+        expect(esiti).toEqual([500, 500, 500, 500, 429]);
+    });
+});

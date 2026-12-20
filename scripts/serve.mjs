@@ -26,6 +26,12 @@ createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(registro));
         return;
     }
+    if (url.pathname === '/__lento.js') {
+        // script lento: per verificare che gli script bloccati partano nell'ordine del documento
+        await new Promise((r) => setTimeout(r, 400));
+        res.writeHead(200, { 'Content-Type': 'text/javascript' }).end('window.__lento = 1;');
+        return;
+    }
     const percorso = normalize(join(RADICE, url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname));
     if (!percorso.startsWith(RADICE)) { res.writeHead(403).end(); return; }
     try {

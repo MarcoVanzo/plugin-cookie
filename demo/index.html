@@ -20,6 +20,9 @@
 </script>
 <!-- Script bloccato fino al consenso statistiche (modello di mv-consulting.it) -->
 <script type="text/plain" data-consenso="statistiche">window.__bloccatoStatistiche = (window.__bloccatoStatistiche || 0) + 1;</script>
+<!-- Ordine: lo script inline dopo uno con src deve trovarlo già eseguito -->
+<script type="text/plain" data-consenso="statistiche" src="/__lento.js"></script>
+<script type="text/plain" data-consenso="statistiche">window.__ordine = window.__lento === 1 ? 'giusto' : 'sbagliato';</script>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem}footer{margin-top:3rem;border-top:1px solid #ccc;padding-top:1rem}</style>
 </head>
 <body>

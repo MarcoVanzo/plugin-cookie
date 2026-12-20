@@ -17,12 +17,25 @@ function urlSicuro(u) {
     return /^(https?:\/\/|\/)/.test(u || '') ? u : '';
 }
 
-export function informativaHTML(cfg, lingua) {
+/**
+ * @param {object} cfg configurazione del sito
+ * @param {string} lingua 'it' | 'en'
+ * @param {{soloTabelle?: boolean}} [opzioni] soloTabelle: solo le tabelle per categoria, per le
+ *        informative che hanno già il loro testo (informativa.classeTabella e
+ *        informativa.livelloTitoli adattano il markup al sito)
+ */
+export function informativaHTML(cfg, lingua, opzioni) {
     const t = testiPer(cfg, lingua);
+    const soloTabelle = !!(opzioni && opzioni.soloTabelle);
+    const inf = cfg.informativa || {};
+    const h = 'h' + (/^[2-6]$/.test(String(inf.livelloTitoli)) ? inf.livelloTitoli : 3);
+    const classe = /^[A-Za-z0-9_ -]{1,60}$/.test(inf.classeTabella || '') ? ' ' + inf.classeTabella : '';
     const out = [];
     out.push('<section class="consenso-informativa" lang="' + esc(lingua) + '">');
-    out.push('<h3>' + esc(t.inf_criteri_titolo) + '</h3>');
-    out.push('<p>' + esc(t.inf_criteri) + '</p>');
+    if (!soloTabelle) {
+        out.push('<' + h + '>' + esc(t.inf_criteri_titolo) + '</' + h + '>');
+        out.push('<p>' + esc(t.inf_criteri) + '</p>');
+    }
 
     for (const cat of CATEGORIE) {
         const c = (cfg.categorie || {})[cat];
@@ -30,7 +43,7 @@ export function informativaHTML(cfg, lingua) {
             continue;
         }
         const servizi = (c && c.servizi) || [];
-        out.push('<h3>' + esc(t['cat_' + cat]) + '</h3>');
+        out.push('<' + h + '>' + esc(t['cat_' + cat]) + '</' + h + '>');
         out.push('<p>' + esc(loc(c && c.descrizione, lingua) || t['cat_' + cat + '_desc']) + '</p>');
         const righe = [];
         const note = [];
@@ -59,7 +72,7 @@ export function informativaHTML(cfg, lingua) {
             out.push('<p><em>' + esc(t.inf_nessuno) + '</em></p>');
             continue;
         }
-        out.push('<div class="consenso-tab-wrap"><table class="consenso-tab"><thead><tr>'
+        out.push('<div class="consenso-tab-wrap' + classe + '"><table class="consenso-tab"><thead><tr>'
             + '<th scope="col">' + esc(t.inf_col_nome) + '</th>'
             + '<th scope="col">' + esc(t.inf_col_servizio) + '</th>'
             + '<th scope="col">' + esc(t.inf_col_finalita) + '</th>'
@@ -71,13 +84,15 @@ export function informativaHTML(cfg, lingua) {
         }
     }
 
-    out.push('<h3>' + esc(t.inf_scelte_titolo) + '</h3>');
-    out.push('<p>' + esc(t.inf_scelte) + '</p>');
-    out.push('<p><button type="button" class="consenso-apri" data-consenso-apri>' + esc(t.inf_apri) + '</button></p>');
-    out.push('<h3>' + esc(t.inf_durata_titolo) + '</h3>');
-    out.push('<p>' + esc(t.inf_durata) + '</p>');
-    out.push('<p>' + esc(t.inf_tuo_id) + ' <code data-consenso-id>—</code></p>');
-    out.push('<p><small>' + esc(formato(t.inf_versione, { v: (cfg.informativa && cfg.informativa.versione) || cfg.versione })) + '</small></p>');
+    if (!soloTabelle) {
+        out.push('<' + h + '>' + esc(t.inf_scelte_titolo) + '</' + h + '>');
+        out.push('<p>' + esc(t.inf_scelte) + '</p>');
+        out.push('<p><button type="button" class="consenso-apri" data-consenso-apri>' + esc(t.inf_apri) + '</button></p>');
+        out.push('<' + h + '>' + esc(t.inf_durata_titolo) + '</' + h + '>');
+        out.push('<p>' + esc(t.inf_durata) + '</p>');
+        out.push('<p>' + esc(t.inf_tuo_id) + ' <code data-consenso-id>—</code></p>');
+        out.push('<p><small>' + esc(formato(t.inf_versione, { v: inf.versione || cfg.versione })) + '</small></p>');
+    }
     out.push('</section>');
     return out.join('\n');
 }

@@ -71,3 +71,31 @@ describe('init', () => {
         expect(C.consent).toEqual({ necessary: true, preferences: false, statistics: true, marketing: true });
     });
 });
+
+describe('contrasto del colore d\'accento (WCAG)', () => {
+    it('sceglie il testo con più contrasto e avvisa se sotto 4,5:1', () => {
+        const avvisi = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const C = carica();
+        C.init({ ...cfg(), aspetto: { colore: '#e67e22' } });
+        const radice = document.querySelector('.consenso');
+        expect(radice.style.getPropertyValue('--consenso-testo-accento')).toBe('#111111');
+        expect(avvisi).not.toHaveBeenCalledWith(expect.stringContaining('contrasto'));
+        const C2 = carica();
+        C2.init({ ...cfg(), aspetto: { colore: '#777777' } });
+        expect(avvisi).toHaveBeenCalledWith(expect.stringContaining('contrasto'));
+    });
+
+    it('avvisa per informativa mancante e id non validi', () => {
+        const avvisi = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        carica().init({ versione: 'a', categorie: { statistiche: { servizi: [{ nome: 'GA', tipo: 'ga4', id: 'UA-1' }] } } });
+        expect(avvisi).toHaveBeenCalledWith(expect.stringContaining('informativa.url'));
+        expect(avvisi).toHaveBeenCalledWith(expect.stringContaining('non valido per ga4'));
+    });
+
+    it('cookie con % malformato: ignorato senza eccezioni', () => {
+        const C = carica();
+        document.cookie = 'consenso=%E0%A4%A; Path=/';
+        expect(() => C.init(cfg())).not.toThrow();
+        expect(C.stato).toBeNull();
+    });
+});

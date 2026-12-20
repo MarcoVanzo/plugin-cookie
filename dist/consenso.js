@@ -1,7 +1,49 @@
 /*! consenso.js v0.1.0 – MIT – github.com/MarcoVanzo/plugin-cookie */
 (() => {
   // src/consenso.css
-  var consenso_default = '/* Banner consensi. Colori via variabili: --consenso-accento, --consenso-testo-accento,\n   --consenso-sfondo, --consenso-testo. \xABAccetta\xBB e \xABRifiuta\xBB hanno sempre lo stesso stile. */\n.consenso{--consenso-accento:#1f6feb;--consenso-testo-accento:#fff;--consenso-sfondo:#141414;--consenso-testo:#f2f2f2;--consenso-tenue:#c9c9c9;--consenso-bordo:#2c2c2c;position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;display:flex;justify-content:center;pointer-events:none;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}\n.consenso.consenso-chiaro{--consenso-sfondo:#fff;--consenso-testo:#161616;--consenso-tenue:#444;--consenso-bordo:#d6d6d6}\n.consenso *{box-sizing:border-box;letter-spacing:normal;text-transform:none}\n.consenso h2,.consenso p,.consenso label,.consenso strong,.consenso span,.consenso ul,.consenso li{padding:0;background:none;text-align:left;font-family:inherit;color:inherit}\n.consenso-card{pointer-events:auto;position:relative;width:100%;max-width:640px;max-height:calc(100vh - 24px);overflow:auto;background:var(--consenso-sfondo);color:var(--consenso-testo);border:1px solid var(--consenso-bordo);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:20px 20px 16px}\n.consenso h2{margin:0 40px 6px 0;font-size:17px;line-height:1.3;font-weight:700}\n.consenso p{margin:0 0 12px;color:var(--consenso-tenue)}\n.consenso a{color:var(--consenso-testo);text-decoration:underline;text-underline-offset:2px}\n.consenso-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--consenso-testo);font-size:24px;line-height:1;cursor:pointer}\n.consenso-x:hover{background:rgba(127,127,127,.18)}\n.consenso-azioni{display:flex;gap:8px;flex-wrap:wrap;align-items:center}\n.consenso-b{flex:1 1 140px;min-height:44px;padding:10px 16px;border:0;border-radius:10px;font:600 15px/1.2 inherit;cursor:pointer;background:var(--consenso-accento);color:var(--consenso-testo-accento)}\n.consenso-l{flex:1 1 100%;min-height:44px;padding:8px;border:0;background:transparent;color:var(--consenso-testo);font:600 14px/1.2 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.consenso button:focus-visible,.consenso a:focus-visible,.consenso input:focus-visible,.consenso summary:focus-visible,.consenso-icona:focus-visible{outline:3px solid var(--consenso-accento);outline-offset:2px}\n.consenso-cat{padding:12px 0;border-top:1px solid var(--consenso-bordo)}\n.consenso-cat:last-of-type{border-bottom:1px solid var(--consenso-bordo);margin-bottom:14px}\n.consenso-riga{display:flex;gap:12px;align-items:flex-start}\n.consenso-riga label{flex:1;cursor:pointer}\n.consenso-cat strong{display:block;font-size:15px}\n.consenso-cat span{display:block;color:var(--consenso-tenue);font-size:13.5px}\n.consenso-sw{flex:none;padding-top:2px}\n.consenso-sw input{width:24px;height:24px;margin:0;accent-color:var(--consenso-accento);cursor:pointer}\n.consenso-sw input:disabled{cursor:not-allowed;opacity:.6}\n.consenso details{margin-top:6px;font-size:13.5px;color:var(--consenso-tenue)}\n.consenso summary{cursor:pointer;min-height:32px;padding:4px 0}\n.consenso details ul{margin:4px 0 0 18px}\n.consenso-icona{position:fixed;left:12px;bottom:12px;z-index:2147482999;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.2);background:#fff;color:#161616;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}\n.consenso-icona[hidden]{display:none}\n.consenso-icona svg{width:24px;height:24px}\n.consenso-icona[data-stato="tutti"]::after,.consenso-icona[data-stato="parziale"]::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#2da44e;border:2px solid #fff}\n.consenso-icona[data-stato="parziale"]::after{background:#d4a72c}\n@media (min-width:560px){.consenso-l{flex:0 0 auto;margin-left:auto}}\n@media (prefers-reduced-motion:no-preference){.consenso-card{animation:consenso-su .2s ease-out}@keyframes consenso-su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}\n@media print{.consenso,.consenso-icona{display:none!important}}\n.consenso-tab-wrap{overflow-x:auto}\n.consenso-tab{border-collapse:collapse;width:100%;font-size:14px}\n.consenso-tab th,.consenso-tab td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}\n';
+  var consenso_default = `/* Banner consensi. Colori via variabili: --consenso-accento, --consenso-testo-accento,
+   --consenso-sfondo, --consenso-testo. \xABAccetta\xBB e \xABRifiuta\xBB hanno sempre lo stesso stile. */
+/* Valori predefiniti in :where(), specificit\xE0 zero: il foglio di stile del sito li sovrascrive con un semplice .consenso{...}. */
+:where(.consenso){font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--consenso-accento:#1f6feb;--consenso-testo-accento:#fff;--consenso-sfondo:#141414;--consenso-testo:#f2f2f2;--consenso-tenue:#c9c9c9;--consenso-bordo:#2c2c2c}
+:where(.consenso.consenso-chiaro){--consenso-sfondo:#fff;--consenso-testo:#161616;--consenso-tenue:#444;--consenso-bordo:#d6d6d6}
+.consenso{position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;display:flex;justify-content:center;pointer-events:none}
+.consenso *{box-sizing:border-box;letter-spacing:normal;text-transform:none}
+.consenso h2,.consenso p,.consenso label,.consenso strong,.consenso span,.consenso ul,.consenso li{padding:0;background:none;text-align:left;font-family:inherit;color:inherit}
+.consenso-card{pointer-events:auto;position:relative;width:100%;max-width:640px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--consenso-sfondo);color:var(--consenso-testo);border:1px solid var(--consenso-bordo);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:20px 20px 16px}
+.consenso h2{margin:0 40px 6px 0;font-size:17px;line-height:1.3;font-weight:700}
+.consenso p{margin:0 0 12px;color:var(--consenso-tenue)}
+.consenso a{color:var(--consenso-testo);text-decoration:underline;text-underline-offset:2px}
+.consenso-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--consenso-testo);font-size:24px;line-height:1;cursor:pointer}
+.consenso-x:hover{background:rgba(127,127,127,.18)}
+.consenso-azioni{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.consenso-b{flex:1 1 140px;min-height:44px;padding:10px 16px;border:0;border-radius:10px;font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer;background:var(--consenso-accento);color:var(--consenso-testo-accento)}
+.consenso-l{flex:1 1 100%;min-height:44px;padding:8px;border:0;background:transparent;color:var(--consenso-testo);font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.consenso button:focus-visible,.consenso a:focus-visible,.consenso input:focus-visible,.consenso summary:focus-visible,.consenso-icona:focus-visible{outline:3px solid var(--consenso-accento);outline-offset:2px}
+.consenso-cat{padding:12px 0;border-top:1px solid var(--consenso-bordo)}
+.consenso-cat:last-of-type{border-bottom:1px solid var(--consenso-bordo);margin-bottom:14px}
+.consenso-riga{display:flex;gap:12px;align-items:flex-start}
+.consenso-riga label{flex:1;cursor:pointer}
+.consenso-cat strong{display:block;font-size:15px}
+.consenso-cat span{display:block;color:var(--consenso-tenue);font-size:13.5px}
+.consenso-sw{flex:none;padding-top:2px}
+.consenso-sw input{width:24px;height:24px;margin:0;accent-color:var(--consenso-accento);cursor:pointer}
+.consenso-sw input:disabled{cursor:not-allowed;opacity:.6}
+.consenso details{margin-top:6px;font-size:13.5px;color:var(--consenso-tenue)}
+.consenso summary{cursor:pointer;min-height:32px;padding:4px 0}
+.consenso details ul{margin:4px 0 0 18px}
+.consenso-icona{position:fixed;left:12px;bottom:12px;z-index:2147482999;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.2);background:#fff;color:#161616;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.consenso-icona[hidden]{display:none}
+.consenso-icona svg{width:24px;height:24px}
+.consenso-icona[data-stato="tutti"]::after,.consenso-icona[data-stato="parziale"]::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#2da44e;border:2px solid #fff}
+.consenso-icona[data-stato="parziale"]::after{background:#d4a72c}
+@media (min-width:560px){.consenso-l{flex:0 0 auto;margin-left:auto}}
+@media (prefers-reduced-motion:no-preference){.consenso-card{animation:consenso-su .2s ease-out}@keyframes consenso-su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+@media print{.consenso,.consenso-icona{display:none!important}}
+/* Tabelle dell'informativa: stile minimo e neutro, in :where() perch\xE9 il sito lo possa sostituire. */
+:where(.consenso-tab-wrap){overflow-x:auto;margin:0 0 16px}
+:where(.consenso-tab){border-collapse:collapse;width:100%;font-size:14px}
+:where(.consenso-tab) :where(th,td){border:1px solid rgba(127,127,127,.4);padding:6px 8px;text-align:left;vertical-align:top}
+`;
 
   // src/testi.js
   var TESTI = {
@@ -16,6 +58,7 @@
       accetta: "Accetta",
       personalizza: "Personalizza",
       chiudi: "Chiudi e rifiuta i cookie non necessari",
+      chiudi_solo: "Chiudi senza cambiare la scelta",
       pref_titolo: "Preferenze cookie",
       pref_intro: "Scegli cosa attivare. Nessuna categoria facoltativa \xE8 selezionata finch\xE9 non la scegli tu.",
       rifiuta_tutto: "Rifiuta tutto",
@@ -66,6 +109,7 @@
       accetta: "Accept",
       personalizza: "Customise",
       chiudi: "Close and reject non-essential cookies",
+      chiudi_solo: "Close without changing your choice",
       pref_titolo: "Cookie preferences",
       pref_intro: "Choose what to enable. No optional category is selected until you choose it.",
       rifiuta_tutto: "Reject all",
@@ -137,19 +181,25 @@
   function urlSicuro(u) {
     return /^(https?:\/\/|\/)/.test(u || "") ? u : "";
   }
-  function informativaHTML(cfg, lingua) {
+  function informativaHTML(cfg, lingua, opzioni) {
     const t = testiPer(cfg, lingua);
+    const soloTabelle = !!(opzioni && opzioni.soloTabelle);
+    const inf = cfg.informativa || {};
+    const h = "h" + (/^[2-6]$/.test(String(inf.livelloTitoli)) ? inf.livelloTitoli : 3);
+    const classe = /^[A-Za-z0-9_ -]{1,60}$/.test(inf.classeTabella || "") ? " " + inf.classeTabella : "";
     const out = [];
     out.push('<section class="consenso-informativa" lang="' + esc(lingua) + '">');
-    out.push("<h3>" + esc(t.inf_criteri_titolo) + "</h3>");
-    out.push("<p>" + esc(t.inf_criteri) + "</p>");
+    if (!soloTabelle) {
+      out.push("<" + h + ">" + esc(t.inf_criteri_titolo) + "</" + h + ">");
+      out.push("<p>" + esc(t.inf_criteri) + "</p>");
+    }
     for (const cat of CATEGORIE) {
       const c = (cfg.categorie || {})[cat];
       if (!c && cat !== "necessari") {
         continue;
       }
       const servizi = c && c.servizi || [];
-      out.push("<h3>" + esc(t["cat_" + cat]) + "</h3>");
+      out.push("<" + h + ">" + esc(t["cat_" + cat]) + "</" + h + ">");
       out.push("<p>" + esc(loc(c && c.descrizione, lingua) || t["cat_" + cat + "_desc"]) + "</p>");
       const righe = [];
       const note = [];
@@ -175,18 +225,20 @@
         out.push("<p><em>" + esc(t.inf_nessuno) + "</em></p>");
         continue;
       }
-      out.push('<div class="consenso-tab-wrap"><table class="consenso-tab"><thead><tr><th scope="col">' + esc(t.inf_col_nome) + '</th><th scope="col">' + esc(t.inf_col_servizio) + '</th><th scope="col">' + esc(t.inf_col_finalita) + '</th><th scope="col">' + esc(t.inf_col_durata) + '</th><th scope="col">' + esc(t.inf_col_parte) + "</th></tr></thead><tbody>" + righe.join("") + "</tbody></table></div>");
+      out.push('<div class="consenso-tab-wrap' + classe + '"><table class="consenso-tab"><thead><tr><th scope="col">' + esc(t.inf_col_nome) + '</th><th scope="col">' + esc(t.inf_col_servizio) + '</th><th scope="col">' + esc(t.inf_col_finalita) + '</th><th scope="col">' + esc(t.inf_col_durata) + '</th><th scope="col">' + esc(t.inf_col_parte) + "</th></tr></thead><tbody>" + righe.join("") + "</tbody></table></div>");
       if (note.length) {
         out.push('<ul class="consenso-note">' + note.join("") + "</ul>");
       }
     }
-    out.push("<h3>" + esc(t.inf_scelte_titolo) + "</h3>");
-    out.push("<p>" + esc(t.inf_scelte) + "</p>");
-    out.push('<p><button type="button" class="consenso-apri" data-consenso-apri>' + esc(t.inf_apri) + "</button></p>");
-    out.push("<h3>" + esc(t.inf_durata_titolo) + "</h3>");
-    out.push("<p>" + esc(t.inf_durata) + "</p>");
-    out.push("<p>" + esc(t.inf_tuo_id) + " <code data-consenso-id>\u2014</code></p>");
-    out.push("<p><small>" + esc(formato(t.inf_versione, { v: cfg.informativa && cfg.informativa.versione || cfg.versione })) + "</small></p>");
+    if (!soloTabelle) {
+      out.push("<" + h + ">" + esc(t.inf_scelte_titolo) + "</" + h + ">");
+      out.push("<p>" + esc(t.inf_scelte) + "</p>");
+      out.push('<p><button type="button" class="consenso-apri" data-consenso-apri>' + esc(t.inf_apri) + "</button></p>");
+      out.push("<" + h + ">" + esc(t.inf_durata_titolo) + "</" + h + ">");
+      out.push("<p>" + esc(t.inf_durata) + "</p>");
+      out.push("<p>" + esc(t.inf_tuo_id) + " <code data-consenso-id>\u2014</code></p>");
+      out.push("<p><small>" + esc(formato(t.inf_versione, { v: inf.versione || cfg.versione })) + "</small></p>");
+    }
     out.push("</section>");
     return out.join("\n");
   }
@@ -216,7 +268,12 @@
       if (parti.length < 2) {
         return null;
       }
-      var v = decodeURIComponent(parti.pop().split(";")[0]).split(".");
+      var v;
+      try {
+        v = decodeURIComponent(parti.pop().split(";")[0]).split(".");
+      } catch (e) {
+        return null;
+      }
       if (v.length !== 5 || v[0] !== "2" || !/^[0-9a-f]{32}$/.test(v[1]) || !/^s[01]m[01]$/.test(v[4])) {
         return null;
       }
@@ -262,8 +319,8 @@
       if (!nomi.length) {
         return;
       }
-      var presenti = document.cookie.split(";").map(function(x) {
-        return x.split("=")[0].trim();
+      var presenti = document.cookie.split(";").map(function(x2) {
+        return x2.split("=")[0].trim();
       }).filter(Boolean);
       var host = window.location.hostname.split(".");
       var domini = [""];
@@ -354,6 +411,8 @@
           n.loaded = true;
           n.version = "2.0";
           n.queue = [];
+        }
+        if (!document.querySelector('script[src*="connect.facebook.net/"][src*="/fbevents.js"]')) {
           caricaScript("https://connect.facebook.net/en_US/fbevents.js");
         }
         window.fbq("consent", "grant");
@@ -381,26 +440,51 @@
         }
       }
     };
-    function attivaBloccati(categoria2) {
-      var lista = document.querySelectorAll('script[type="text/plain"][data-consenso]');
-      for (var i = 0; i < lista.length; i++) {
+    function attivaBloccati() {
+      var lista = [].slice.call(document.querySelectorAll('script[type="text/plain"][data-consenso]')).filter(function(v) {
+        return api.ha(v.getAttribute("data-consenso")) && v.getAttribute("data-consenso") !== "necessari";
+      });
+      (function prossimo(i) {
+        if (i >= lista.length) {
+          return;
+        }
         var vecchio = lista[i];
-        if (vecchio.getAttribute("data-consenso") !== categoria2) {
-          continue;
+        if (!vecchio.parentNode) {
+          prossimo(i + 1);
+          return;
         }
         var nuovo = document.createElement("script");
         for (var a = 0; a < vecchio.attributes.length; a++) {
           var at = vecchio.attributes[a];
-          if (at.name !== "type" && at.name !== "data-consenso") {
+          if (at.name !== "type" && at.name !== "data-consenso" && at.name !== "nonce") {
             nuovo.setAttribute(at.name, at.value);
           }
         }
-        nuovo.setAttribute("data-consenso-attivato", categoria2);
-        if (!vecchio.src) {
+        if (vecchio.nonce) {
+          nuovo.nonce = vecchio.nonce;
+        }
+        if (vecchio.getAttribute("data-type")) {
+          nuovo.type = vecchio.getAttribute("data-type");
+        }
+        nuovo.setAttribute("data-consenso-attivato", vecchio.getAttribute("data-consenso"));
+        var asincrono = vecchio.hasAttribute("async");
+        if (vecchio.src) {
+          nuovo.async = asincrono;
+          if (!asincrono) {
+            var avanti = function() {
+              prossimo(i + 1);
+            };
+            nuovo.onload = avanti;
+            nuovo.onerror = avanti;
+          }
+        } else {
           nuovo.text = vecchio.text;
         }
         vecchio.parentNode.replaceChild(nuovo, vecchio);
-      }
+        if (!vecchio.src || asincrono) {
+          prossimo(i + 1);
+        }
+      })(0);
     }
     function avviaCategoria(categoria2) {
       if (caricate[categoria2]) {
@@ -417,14 +501,15 @@
           }
         }
       });
-      quandoPronto(function() {
-        attivaBloccati(categoria2);
-      });
     }
     function applica() {
-      var revocate = FACOLTATIVE.filter(function(c) {
-        return caricate[c] && !api.ha(c);
+      var negate = FACOLTATIVE.filter(function(c) {
+        return cfg.categorie[c] && !api.ha(c);
       });
+      var revocate = negate.filter(function(c) {
+        return caricate[c];
+      });
+      negate.forEach(cancellaCookie);
       if (revocate.length) {
         gtagAggiorna();
         if (window.fbq && revocate.indexOf("marketing") >= 0) {
@@ -433,11 +518,8 @@
           } catch (e) {
           }
         }
-        revocate.forEach(cancellaCookie);
-        if (cfg.ricaricaAllaRevoca !== false) {
-          window.location.reload();
-          return;
-        }
+        window.location.reload();
+        return;
       }
       FACOLTATIVE.forEach(function(c) {
         if (api.ha(c)) {
@@ -445,6 +527,19 @@
         }
       });
       gtagAggiorna();
+      quandoPronto(attivaBloccati);
+    }
+    function ricontrolla() {
+      if (!cfg || !categoriePresenti().length) {
+        return;
+      }
+      var c = leggiCookie();
+      var valido = c && c.versione === cfg.versione && Math.floor(Date.now() / 1e3) - c.istante < DURATA_S;
+      var ora = valido ? (c.s ? 1 : 0) + (c.m ? 2 : 0) : -1;
+      var prima = stato ? (stato.s ? 1 : 0) + (stato.m ? 2 : 0) : -1;
+      if (ora !== prima) {
+        window.location.reload();
+      }
     }
     function pubblica() {
       var st = api.stato;
@@ -564,9 +659,9 @@
       }
       var card = el("div", { "class": "consenso-card", role: "dialog", "aria-modal": "false", "aria-labelledby": "consenso-titolo", "aria-describedby": "consenso-desc" });
       card.appendChild(el("h2", { id: "consenso-titolo" }, titolo));
-      var x = bottone("consenso-x", "\xD7", suX);
-      x.setAttribute("aria-label", t.chiudi);
-      card.appendChild(x);
+      var x2 = bottone("consenso-x", "\xD7", suX);
+      x2.setAttribute("aria-label", stato ? t.chiudi_solo : t.chiudi);
+      card.appendChild(x2);
       radice.appendChild(card);
       radice.addEventListener("keydown", function(e) {
         if (e.key === "Escape") {
@@ -682,10 +777,27 @@
       }
       opener = null;
     }
+    function luminanza(hex) {
+      var n = parseInt(hex.slice(1), 16);
+      var ch = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function(v) {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    }
+    function contrasto(a, b) {
+      var la = luminanza(a);
+      var lb = luminanza(b);
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
     function testoSu(colore) {
-      var n = parseInt(colore.slice(1), 16);
-      var lum = (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255;
-      return lum > 0.6 ? "#111" : "#fff";
+      var scuro = "#111111";
+      var chiaro = "#ffffff";
+      var meglio = contrasto(colore, scuro) >= contrasto(colore, chiaro) ? scuro : chiaro;
+      if (contrasto(colore, meglio) < 4.5 && window.console) {
+        window.console.warn("[consenso] il colore " + colore + " non raggiunge il contrasto 4,5:1 con il testo dei pulsanti");
+      }
+      return meglio;
     }
     function descrizioneStato() {
       if (!stato) {
@@ -727,7 +839,7 @@
       var boxes = document.querySelectorAll("[data-consenso-tabella]");
       for (var i = 0; i < boxes.length; i++) {
         if (!boxes[i].getAttribute("data-consenso-reso")) {
-          boxes[i].innerHTML = informativaHTML(cfg, lingua);
+          boxes[i].innerHTML = informativaHTML(cfg, lingua, { soloTabelle: boxes[i].getAttribute("data-consenso-tabella") === "tabelle" });
           boxes[i].setAttribute("data-consenso-reso", "1");
         }
       }
@@ -755,6 +867,28 @@
           return "categoria sconosciuta: " + k;
         }
       }
+      var avvisa = function(m) {
+        if (window.console) {
+          window.console.warn("[consenso] " + m);
+        }
+      };
+      if (!(o.informativa && o.informativa.url)) {
+        avvisa("manca \xABinformativa.url\xBB: il banner deve collegare l'informativa (Garante, Linee guida 2021)");
+      }
+      var formati = { ga4: /^G-[A-Z0-9]{4,20}$/, "google-ads": /^AW-[0-9]{5,15}$/, meta: /^[0-9]{6,20}$/, linkedin: /^[0-9]{4,15}$/ };
+      CATEGORIE.forEach(function(c) {
+        (o.categorie[c] && o.categorie[c].servizi || []).forEach(function(sv) {
+          if (formati[sv.tipo] && !formati[sv.tipo].test(sv.id || "")) {
+            avvisa("\xAB" + sv.nome + "\xBB: id \xAB" + sv.id + "\xBB non valido per " + sv.tipo + ", lo strumento non verr\xE0 caricato");
+          }
+          if (sv.tipo && !INTEGRAZIONI[sv.tipo]) {
+            avvisa("\xAB" + sv.nome + "\xBB: tipo \xAB" + sv.tipo + "\xBB sconosciuto");
+          }
+          if (sv.tipo && c === "necessari") {
+            avvisa("\xAB" + sv.nome + "\xBB: gli strumenti con \xABtipo\xBB vanno in statistiche o marketing");
+          }
+        });
+      });
       return null;
     }
     var api = {
@@ -839,22 +973,65 @@
       id: function() {
         return stato ? stato.id : null;
       },
-      informativaHTML: function(c, l) {
-        return informativaHTML(c || cfg, l || lingua);
+      informativaHTML: function(c, l, opzioni) {
+        return informativaHTML(c || cfg, l || lingua, opzioni);
+      },
+      /** Attiva gli script text/plain aggiunti dopo la scelta (SPA). */
+      attiva: function() {
+        if (cfg) {
+          attivaBloccati();
+        }
       },
       esc,
       versione: "0.1.0"
     };
     window.Consenso = api;
-    var inline = document.getElementById("consenso-config");
-    if (inline) {
+    function initDaTesto(testo, origine) {
+      var o;
       try {
-        api.init(JSON.parse(inline.textContent));
+        o = JSON.parse(testo);
       } catch (e) {
         if (window.console) {
-          window.console.error("[consenso] consenso-config non \xE8 JSON valido");
+          window.console.error("[consenso] " + origine + " non \xE8 JSON valido");
         }
+        return;
+      }
+      api.init(o);
+    }
+    var questo = document.currentScript;
+    var urlConfig = questo && questo.getAttribute("data-config");
+    if (urlConfig && /^\/[^/]/.test(urlConfig)) {
+      var x = new XMLHttpRequest();
+      x.open("GET", urlConfig);
+      x.onload = function() {
+        if (x.status === 200) {
+          initDaTesto(x.responseText, urlConfig);
+        } else if (window.console) {
+          window.console.error("[consenso] " + urlConfig + ": HTTP " + x.status);
+        }
+      };
+      x.send();
+    } else {
+      var cercaInline = function() {
+        var el2 = document.getElementById("consenso-config");
+        if (el2 && !cfg) {
+          initDaTesto(el2.textContent, "consenso-config");
+        }
+        return !!el2;
+      };
+      if (!cercaInline()) {
+        document.addEventListener("DOMContentLoaded", cercaInline);
       }
     }
+    window.addEventListener("pageshow", function(e) {
+      if (e.persisted) {
+        ricontrolla();
+      }
+    });
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === "visible") {
+        ricontrolla();
+      }
+    });
   })();
 })();

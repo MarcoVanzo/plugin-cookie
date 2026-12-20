@@ -56,7 +56,8 @@ test.describe('accettazione', () => {
         expect(terzi.some((u) => u.includes('googletagmanager.com/gtag/js?id=G-TEST12345'))).toBe(true);
         expect(terzi.some((u) => u.includes('connect.facebook.net'))).toBe(true);
         expect(terzi.some((u) => u.includes('snap.licdn.com'))).toBe(true);
-        expect(await page.evaluate(() => [window.__bloccatoStatistiche, window.__bloccatoMarketing])).toEqual([1, 1]);
+        // gli script bloccati partono nell'ordine del documento: quello marketing aspetta /__lento.js
+        await expect.poll(() => page.evaluate(() => [window.__bloccatoStatistiche, window.__ordine, window.__bloccatoMarketing])).toEqual([1, 'giusto', 1]);
         const consensoMode = await page.evaluate(() => window.dataLayer.filter((e) => e[0] === 'consent').map((e) => [e[1], e[2].analytics_storage, e[2].ad_storage]));
         expect(consensoMode[0]).toEqual(['default', 'denied', 'denied']);
         expect(consensoMode.at(-1)).toEqual(['update', 'granted', 'granted']);
@@ -111,7 +112,8 @@ test.describe('revoca', () => {
         await page.goto('/demo/');
         await page.getByRole('button', { name: 'Accetta', exact: true }).click();
         await page.getByRole('link', { name: 'Rivedi le tue scelte sui cookie' }).click();
-        await page.getByRole('button', { name: 'Chiudi e rifiuta i cookie non necessari' }).click();
+        await expect(page.getByRole('button', { name: 'Chiudi e rifiuta i cookie non necessari' })).toHaveCount(0);
+        await page.getByRole('button', { name: 'Chiudi senza cambiare la scelta' }).click();
         await expect(banner(page)).toBeHidden();
         await expect(page.getByRole('link', { name: 'Rivedi le tue scelte sui cookie' })).toBeFocused();
         expect(await page.evaluate(() => Consenso.stato.marketing)).toBe(true);
@@ -240,5 +242,81 @@ test.describe('informativa generata', () => {
         await expect(inf.locator('[data-consenso-id]')).toHaveText(/^[0-9a-f]{32}$/);
         await inf.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
         await expect(page.getByRole('dialog', { name: 'Preferenze cookie' })).toBeVisible();
+    });
+});
+
+test.describe('casi limite trovati in revisione', () => {
+    test('configurazione inline scritta dopo lo script: il modulo parte', async ({ page }) => {
+        const terzi = await prepara(page);
+        await page.goto('/demo/inline.html');
+        await expect(banner(page)).toBeVisible();
+        expect(terzi).toEqual([]);
+        await page.getByRole('button', { name: 'Accetta', exact: true }).click();
+        await expect.poll(() => terzi.length).toBeGreaterThanOrEqual(1);
+    });
+
+    test('data-config: configurazione da file JSON, tabelle sole, inglese', async ({ page }) => {
+        await prepara(page);
+        await page.goto('/demo/data-config.html');
+        await expect(page.getByRole('button', { name: 'Reject', exact: true })).toBeVisible();
+        await expect(page.locator('[data-consenso-tabella] table')).toHaveCount(3);
+        await expect(page.locator('[data-consenso-tabella]')).not.toContainText('How we classify cookies');
+    });
+
+    test('revoca in un\'altra scheda: la prima smette di tracciare appena torna visibile', async ({ page, context }) => {
+        const terziA = await prepara(page);
+        await page.goto('/demo/');
+        await page.getByRole('button', { name: 'Accetta', exact: true }).click();
+        await expect.poll(() => cookieNomi(page)).toContain('_ga');
+        const altra = await context.newPage();
+        await prepara(altra);
+        await altra.goto('/demo/');
+        await altra.getByRole('link', { name: 'Rivedi le tue scelte sui cookie' }).click();
+        await Promise.all([altra.waitForEvent('load'), altra.getByRole('button', { name: 'Rifiuta tutto' }).click()]);
+        terziA.length = 0;
+        await Promise.all([page.waitForEvent('load'), page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))]);
+        await page.waitForTimeout(800);
+        expect(terziA).toEqual([]);
+        expect(await page.evaluate(() => [window.__bloccatoStatistiche, Consenso.stato.statistiche])).toEqual([undefined, false]);
+        expect(await cookieNomi(page)).toEqual(['consenso']);
+    });
+
+    test('pagina tornata dalla bfcache dopo una revoca: si ricarica senza strumenti', async ({ page }) => {
+        const terzi = await prepara(page);
+        await page.goto('/demo/');
+        await page.getByRole('button', { name: 'Accetta', exact: true }).click();
+        await page.goto('/demo/informativa.html');
+        await page.getByRole('link', { name: 'Rivedi le tue scelte sui cookie' }).click();
+        await page.getByRole('button', { name: 'Rifiuta tutto' }).click();
+        await page.waitForTimeout(300);
+        terzi.length = 0;
+        await page.goBack();
+        await page.waitForTimeout(1200);
+        expect(terzi).toEqual([]);
+        expect(await page.evaluate(() => [window.__bloccatoStatistiche, Consenso.stato.statistiche])).toEqual([undefined, false]);
+    });
+
+    test('rifiuto dopo un cambio di versione: cancella i cookie rimasti dal consenso precedente', async ({ page }) => {
+        await prepara(page);
+        await page.goto('/demo/');
+        await page.getByRole('button', { name: 'Accetta', exact: true }).click();
+        await expect.poll(() => cookieNomi(page)).toEqual(['_fbp', '_ga', '_ga_TEST12345', 'consenso']);
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+        const terzi = await prepara(page, { config: (c) => ({ ...c, versione: '2027-02' }) });
+        await page.reload();
+        await page.getByRole('button', { name: 'Chiudi e rifiuta i cookie non necessari' }).click();
+        expect(await cookieNomi(page)).toEqual(['consenso']);
+        expect(terzi).toEqual([]);
+    });
+
+    test('fbq già definito dal sito: fbevents.js viene comunque scaricato', async ({ page }) => {
+        const terzi = await prepara(page);
+        await page.addInitScript(() => {
+            const n = (window.fbq = function () { n.queue.push(arguments); });
+            n.queue = [];
+        });
+        await page.goto('/demo/');
+        await page.getByRole('button', { name: 'Accetta', exact: true }).click();
+        await expect.poll(() => terzi.some((u) => u.includes('fbevents.js'))).toBe(true);
     });
 });

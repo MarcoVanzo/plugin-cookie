@@ -11,12 +11,14 @@
  *     (strumenti o informativa) o se il cookie non c'è più;
  *   - si cambia idea in ogni momento da qualsiasi elemento [data-consenso-apri] o dall'icona;
  *   - la revoca spegne gli strumenti (ricaricando la pagina) e cancella i loro cookie di prima parte;
+ *     una pagina tornata dalla bfcache o un'altra scheda si allineano appena tornano visibili;
  *   - ogni scelta va al registro del titolare (`endpoint`) con un identificativo casuale.
  *
  * Cookie tecnico (prima parte, 6 mesi):  2.<id 32 hex>.<versione>.<istante base36>.s<0|1>m<0|1>
  *
  * API: window.Consenso
- *   init(config)      una volta per pagina (oppure <script type="application/json" id="consenso-config">)
+ *   init(config)      una volta per pagina; in alternativa data-config="/config.json" sul tag
+ *                     dello script, o <script type="application/json" id="consenso-config">
  *   stato             null finché non c'è una scelta, poi {necessari, statistiche, marketing}
  *   consent           stessi dati con i nomi di Cookiebot (necessary, statistics, marketing, preferences)
  *   ha(categoria)     true se la categoria è accettata
@@ -24,6 +26,7 @@
  *   apri()            riapre le preferenze
  *   id()              identificativo casuale della scelta (o null)
  *   informativaHTML() HTML dell'informativa generato dalla configurazione
+ *   attiva()          attiva gli script text/plain aggiunti dopo la scelta (SPA)
  * Evento: window «consenso:cambio» (detail = stato).
  */
 import CSS from './consenso.css';
@@ -60,7 +63,12 @@ import { informativaHTML, esc } from './informativa.js';
         if (parti.length < 2) {
             return null;
         }
-        var v = decodeURIComponent(parti.pop().split(';')[0]).split('.');
+        var v;
+        try {
+            v = decodeURIComponent(parti.pop().split(';')[0]).split('.');
+        } catch (e) {
+            return null;
+        }
         if (v.length !== 5 || v[0] !== '2' || !/^[0-9a-f]{32}$/.test(v[1]) || !/^s[01]m[01]$/.test(v[4])) {
             return null;
         }
@@ -201,6 +209,8 @@ import { informativaHTML, esc } from './informativa.js';
                 n.loaded = true;
                 n.version = '2.0';
                 n.queue = [];
+            }
+            if (!document.querySelector('script[src*="connect.facebook.net/"][src*="/fbevents.js"]')) {
                 caricaScript('https://connect.facebook.net/en_US/fbevents.js');
             }
             window.fbq('consent', 'grant');
@@ -227,27 +237,53 @@ import { informativaHTML, esc } from './informativa.js';
         }
     };
 
-    /** Attiva <script type="text/plain" data-consenso="categoria"> già presenti nella pagina. */
-    function attivaBloccati(categoria) {
-        var lista = document.querySelectorAll('script[type="text/plain"][data-consenso]');
-        for (var i = 0; i < lista.length; i++) {
+    /**
+     * Attiva <script type="text/plain" data-consenso="categoria"> presenti nella pagina,
+     * nell'ordine del documento: uno script con src blocca i successivi finché non è caricato,
+     * come farebbe il browser. Si può richiamare (Consenso.attiva()) per quelli aggiunti dopo.
+     */
+    function attivaBloccati() {
+        var lista = [].slice.call(document.querySelectorAll('script[type="text/plain"][data-consenso]'))
+            .filter(function (v) { return api.ha(v.getAttribute('data-consenso')) && v.getAttribute('data-consenso') !== 'necessari'; });
+        (function prossimo(i) {
+            if (i >= lista.length) {
+                return;
+            }
             var vecchio = lista[i];
-            if (vecchio.getAttribute('data-consenso') !== categoria) {
-                continue;
+            if (!vecchio.parentNode) {
+                prossimo(i + 1);
+                return;
             }
             var nuovo = document.createElement('script');
             for (var a = 0; a < vecchio.attributes.length; a++) {
                 var at = vecchio.attributes[a];
-                if (at.name !== 'type' && at.name !== 'data-consenso') {
+                if (at.name !== 'type' && at.name !== 'data-consenso' && at.name !== 'nonce') {
                     nuovo.setAttribute(at.name, at.value);
                 }
             }
-            nuovo.setAttribute('data-consenso-attivato', categoria);
-            if (!vecchio.src) {
+            if (vecchio.nonce) {
+                nuovo.nonce = vecchio.nonce;
+            }
+            if (vecchio.getAttribute('data-type')) {
+                nuovo.type = vecchio.getAttribute('data-type');
+            }
+            nuovo.setAttribute('data-consenso-attivato', vecchio.getAttribute('data-consenso'));
+            var asincrono = vecchio.hasAttribute('async');
+            if (vecchio.src) {
+                nuovo.async = asincrono;
+                if (!asincrono) {
+                    var avanti = function () { prossimo(i + 1); };
+                    nuovo.onload = avanti;
+                    nuovo.onerror = avanti;
+                }
+            } else {
                 nuovo.text = vecchio.text;
             }
             vecchio.parentNode.replaceChild(nuovo, vecchio);
-        }
+            if (!vecchio.src || asincrono) {
+                prossimo(i + 1);
+            }
+        })(0);
     }
 
     function avviaCategoria(categoria) {
@@ -264,12 +300,18 @@ import { informativaHTML, esc } from './informativa.js';
                 } catch (e) { /* uno strumento rotto non blocca gli altri */ }
             }
         });
-        quandoPronto(function () { attivaBloccati(categoria); });
     }
 
-    /** Applica lo stato: avvia ciò che è stato accettato, spegne ciò che è stato revocato. */
+    /**
+     * Applica lo stato: avvia ciò che è stato accettato; per ciò che non lo è cancella i cookie
+     * di prima parte dichiarati (anche se erano rimasti da un consenso precedente) e, se gli
+     * strumenti stavano girando in questa pagina, la ricarica: uno script già eseguito non si
+     * «scarica», e lasciare gtag in pagina con il consenso negato sarebbe Consent Mode avanzato.
+     */
     function applica() {
-        var revocate = FACOLTATIVE.filter(function (c) { return caricate[c] && !api.ha(c); });
+        var negate = FACOLTATIVE.filter(function (c) { return cfg.categorie[c] && !api.ha(c); });
+        var revocate = negate.filter(function (c) { return caricate[c]; });
+        negate.forEach(cancellaCookie);
         if (revocate.length) {
             gtagAggiorna();
             if (window.fbq && revocate.indexOf('marketing') >= 0) {
@@ -277,12 +319,8 @@ import { informativaHTML, esc } from './informativa.js';
                     window.fbq('consent', 'revoke');
                 } catch (e) { /* niente */ }
             }
-            revocate.forEach(cancellaCookie);
-            if (cfg.ricaricaAllaRevoca !== false) {
-                // Uno script già eseguito non si «scarica»: la pagina riparte senza.
-                window.location.reload();
-                return;
-            }
+            window.location.reload();
+            return;
         }
         FACOLTATIVE.forEach(function (c) {
             if (api.ha(c)) {
@@ -290,6 +328,24 @@ import { informativaHTML, esc } from './informativa.js';
             }
         });
         gtagAggiorna();
+        quandoPronto(attivaBloccati);
+    }
+
+    /**
+     * Pagina tornata dalla bfcache o scheda rimasta aperta: la scelta può essere cambiata
+     * altrove. Se il cookie non corrisponde più allo stato in memoria, si riparte da capo.
+     */
+    function ricontrolla() {
+        if (!cfg || !categoriePresenti().length) {
+            return;
+        }
+        var c = leggiCookie();
+        var valido = c && c.versione === cfg.versione && Math.floor(Date.now() / 1000) - c.istante < DURATA_S;
+        var ora = valido ? (c.s ? 1 : 0) + (c.m ? 2 : 0) : -1;
+        var prima = stato ? (stato.s ? 1 : 0) + (stato.m ? 2 : 0) : -1;
+        if (ora !== prima) {
+            window.location.reload();
+        }
     }
 
     function pubblica() {
@@ -418,7 +474,7 @@ import { informativaHTML, esc } from './informativa.js';
         var card = el('div', { 'class': 'consenso-card', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'consenso-titolo', 'aria-describedby': 'consenso-desc' });
         card.appendChild(el('h2', { id: 'consenso-titolo' }, titolo));
         var x = bottone('consenso-x', '×', suX);
-        x.setAttribute('aria-label', t.chiudi);
+        x.setAttribute('aria-label', stato ? t.chiudi_solo : t.chiudi);
         card.appendChild(x);
         radice.appendChild(card);
         radice.addEventListener('keydown', function (e) {
@@ -536,10 +592,30 @@ import { informativaHTML, esc } from './informativa.js';
         opener = null;
     }
 
+    function luminanza(hex) {
+        var n = parseInt(hex.slice(1), 16);
+        var ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+            v /= 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    }
+
+    function contrasto(a, b) {
+        var la = luminanza(a);
+        var lb = luminanza(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    /** Testo bianco o quasi nero, quello con più contrasto sul colore d'accento (WCAG). */
     function testoSu(colore) {
-        var n = parseInt(colore.slice(1), 16);
-        var lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
-        return lum > 0.6 ? '#111' : '#fff';
+        var scuro = '#111111';
+        var chiaro = '#ffffff';
+        var meglio = contrasto(colore, scuro) >= contrasto(colore, chiaro) ? scuro : chiaro;
+        if (contrasto(colore, meglio) < 4.5 && window.console) {
+            window.console.warn('[consenso] il colore ' + colore + ' non raggiunge il contrasto 4,5:1 con il testo dei pulsanti');
+        }
+        return meglio;
     }
 
     function descrizioneStato() {
@@ -580,7 +656,7 @@ import { informativaHTML, esc } from './informativa.js';
         var boxes = document.querySelectorAll('[data-consenso-tabella]');
         for (var i = 0; i < boxes.length; i++) {
             if (!boxes[i].getAttribute('data-consenso-reso')) {
-                boxes[i].innerHTML = informativaHTML(cfg, lingua);
+                boxes[i].innerHTML = informativaHTML(cfg, lingua, { soloTabelle: boxes[i].getAttribute('data-consenso-tabella') === 'tabelle' });
                 boxes[i].setAttribute('data-consenso-reso', '1');
             }
         }
@@ -610,6 +686,28 @@ import { informativaHTML, esc } from './informativa.js';
                 return 'categoria sconosciuta: ' + k;
             }
         }
+        var avvisa = function (m) {
+            if (window.console) {
+                window.console.warn('[consenso] ' + m);
+            }
+        };
+        if (!(o.informativa && o.informativa.url)) {
+            avvisa('manca «informativa.url»: il banner deve collegare l\'informativa (Garante, Linee guida 2021)');
+        }
+        var formati = { ga4: /^G-[A-Z0-9]{4,20}$/, 'google-ads': /^AW-[0-9]{5,15}$/, meta: /^[0-9]{6,20}$/, linkedin: /^[0-9]{4,15}$/ };
+        CATEGORIE.forEach(function (c) {
+            ((o.categorie[c] && o.categorie[c].servizi) || []).forEach(function (sv) {
+                if (formati[sv.tipo] && !formati[sv.tipo].test(sv.id || '')) {
+                    avvisa('«' + sv.nome + '»: id «' + sv.id + '» non valido per ' + sv.tipo + ', lo strumento non verrà caricato');
+                }
+                if (sv.tipo && !INTEGRAZIONI[sv.tipo]) {
+                    avvisa('«' + sv.nome + '»: tipo «' + sv.tipo + '» sconosciuto');
+                }
+                if (sv.tipo && c === 'necessari') {
+                    avvisa('«' + sv.nome + '»: gli strumenti con «tipo» vanno in statistiche o marketing');
+                }
+            });
+        });
         return null;
     }
 
@@ -707,8 +805,15 @@ import { informativaHTML, esc } from './informativa.js';
             return stato ? stato.id : null;
         },
 
-        informativaHTML: function (c, l) {
-            return informativaHTML(c || cfg, l || lingua);
+        informativaHTML: function (c, l, opzioni) {
+            return informativaHTML(c || cfg, l || lingua, opzioni);
+        },
+
+        /** Attiva gli script text/plain aggiunti dopo la scelta (SPA). */
+        attiva: function () {
+            if (cfg) {
+                attivaBloccati();
+            }
         },
 
         esc: esc,
@@ -717,14 +822,55 @@ import { informativaHTML, esc } from './informativa.js';
 
     window.Consenso = api;
 
-    var inline = document.getElementById('consenso-config');
-    if (inline) {
+    function initDaTesto(testo, origine) {
+        var o;
         try {
-            api.init(JSON.parse(inline.textContent));
+            o = JSON.parse(testo);
         } catch (e) {
             if (window.console) {
-                window.console.error('[consenso] consenso-config non è JSON valido');
+                window.console.error('[consenso] ' + origine + ' non è JSON valido');
             }
+            return;
+        }
+        api.init(o);
+    }
+
+    // Avvio automatico: <script ... data-config="/percorso/config.json"> oppure
+    // <script type="application/json" id="consenso-config"> (prima o dopo questo script).
+    var questo = document.currentScript;
+    var urlConfig = questo && questo.getAttribute('data-config');
+    if (urlConfig && /^\/[^/]/.test(urlConfig)) {
+        var x = new XMLHttpRequest();
+        x.open('GET', urlConfig);
+        x.onload = function () {
+            if (x.status === 200) {
+                initDaTesto(x.responseText, urlConfig);
+            } else if (window.console) {
+                window.console.error('[consenso] ' + urlConfig + ': HTTP ' + x.status);
+            }
+        };
+        x.send();
+    } else {
+        var cercaInline = function () {
+            var el = document.getElementById('consenso-config');
+            if (el && !cfg) {
+                initDaTesto(el.textContent, 'consenso-config');
+            }
+            return !!el;
+        };
+        if (!cercaInline()) {
+            document.addEventListener('DOMContentLoaded', cercaInline);
         }
     }
+
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) {
+            ricontrolla();
+        }
+    });
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+            ricontrolla();
+        }
+    });
 })();
