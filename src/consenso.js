@@ -80,8 +80,12 @@ import { informativaHTML, esc } from './informativa.js';
         return { id: v[1], versione: v[2], istante: istante, s: v[4].charAt(1) === '1', m: v[4].charAt(3) === '1' };
     }
 
+    function valoreCookie(s) {
+        return ['2', s.id, s.versione, s.istante.toString(36), 's' + (s.s ? 1 : 0) + 'm' + (s.m ? 1 : 0)].join('.');
+    }
+
     function scriviCookie(s) {
-        var valore = ['2', s.id, s.versione, s.istante.toString(36), 's' + (s.s ? 1 : 0) + 'm' + (s.m ? 1 : 0)].join('.');
+        var valore = valoreCookie(s);
         // Scadenza = tempo residuo dei 6 mesi: riscrivendolo a ogni visita (Safari tronca a 7 giorni
         // i cookie scritti da JavaScript) la scelta non dura mai più di 6 mesi dall'istante originale.
         var residuo = Math.max(0, DURATA_S - (Math.floor(Date.now() / 1000) - s.istante));
@@ -392,12 +396,15 @@ import { informativaHTML, esc } from './informativa.js';
             informativa: (cfg.informativa && cfg.informativa.versione) || cfg.versione,
             statistiche: api.ha('statistiche'),
             marketing: api.ha('marketing'),
-            azione: azione
+            azione: azione,
+            // Il registro sullo stesso sito riscrive lo stesso cookie dal server: Safari tronca
+            // a 7 giorni solo quelli scritti da JavaScript, così la scelta dura davvero 6 mesi.
+            cookie: { nome: nomeCookie, valore: valoreCookie(stato), dominio: (cfg.cookie && cfg.cookie.dominio) || '' }
         });
         try {
             window.fetch(cfg.endpoint, {
                 method: 'POST',
-                credentials: 'omit',
+                credentials: 'same-origin',
                 keepalive: true,
                 headers: { 'Content-Type': 'application/json' },
                 body: corpo
@@ -830,7 +837,12 @@ import { informativaHTML, esc } from './informativa.js';
             }
             if (valido) {
                 stato = salvato;
-                scriviCookie(stato); // rinnovo per Safari, stessa scadenza
+                if (!cfg.endpoint) {
+                    // Senza registro nessuno riscrive il cookie dal server: lo si rinnova qui (Safari
+                    // lo tronca a 7 giorni), stessa scadenza. Con il registro no: la riscrittura da
+                    // JavaScript accorcerebbe a 7 giorni quello, più lungo, scritto dal server.
+                    scriviCookie(stato);
+                }
                 applica();
                 quandoPronto(pubblica);
                 return true;

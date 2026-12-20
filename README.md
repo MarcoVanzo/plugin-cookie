@@ -121,6 +121,9 @@ Uno per titolare.
 - Campi salvati: `id_casuale`, `ts` (UTC, dal server), `sito`, `versione_config`,
   `versione_informativa`, `statistiche`, `marketing`, `azione` (accetta, rifiuta, chiudi,
   personalizza, revoca).
+- Riscrive dal server il cookie tecnico `consenso` (stesso valore, stessa scadenza) quando il
+  registro è sullo stesso sito: Safari tronca a 7 giorni i cookie scritti da JavaScript, e
+  senza questo la domanda tornerebbe prima dei 6 mesi.
 - **Niente IP né user-agent.** Il limite anti-abuso usa un contatore orario con l'hash
   salato dell'indirizzo, che si cancella da solo. I contatori stanno in `consenso_limiti/`
   accanto all'endpoint (non in `/tmp`, condivisa sugli hosting) e la cartella si protegge

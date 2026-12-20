@@ -17,8 +17,16 @@ createServer(async (req, res) => {
     if (url.pathname === '/__consenso' && req.method === 'POST') {
         let corpo = '';
         for await (const c of req) corpo += c;
-        try { registro.push({ ...JSON.parse(corpo), ts: new Date().toISOString() }); } catch { res.writeHead(400).end(); return; }
-        res.writeHead(204).end();
+        let d;
+        try { d = JSON.parse(corpo); } catch { res.writeHead(400).end(); return; }
+        // Come consenso.php: il campo «cookie» non si salva, serve solo a riscrivere il cookie dal server.
+        const { cookie, ...riga } = d;
+        registro.push({ ...riga, ts: new Date().toISOString() });
+        const intestazioni = {};
+        if (cookie && /^[A-Za-z0-9_-]{1,40}$/.test(cookie.nome) && /^2\.[0-9a-f]{32}\./.test(cookie.valore)) {
+            intestazioni['Set-Cookie'] = `${cookie.nome}=${cookie.valore}; Max-Age=${182 * 86400}; Path=/; SameSite=Lax`;
+        }
+        res.writeHead(204, intestazioni).end();
         return;
     }
     if (url.pathname === '/__registro') {

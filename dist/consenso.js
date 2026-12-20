@@ -296,8 +296,11 @@
       }
       return { id: v[1], versione: v[2], istante, s: v[4].charAt(1) === "1", m: v[4].charAt(3) === "1" };
     }
+    function valoreCookie(s) {
+      return ["2", s.id, s.versione, s.istante.toString(36), "s" + (s.s ? 1 : 0) + "m" + (s.m ? 1 : 0)].join(".");
+    }
     function scriviCookie(s) {
-      var valore = ["2", s.id, s.versione, s.istante.toString(36), "s" + (s.s ? 1 : 0) + "m" + (s.m ? 1 : 0)].join(".");
+      var valore = valoreCookie(s);
       var residuo = Math.max(0, DURATA_S - (Math.floor(Date.now() / 1e3) - s.istante));
       var c = nomeCookie + "=" + encodeURIComponent(valore) + "; Max-Age=" + residuo + "; Path=/; SameSite=Lax";
       if (cfg.cookie && cfg.cookie.dominio) {
@@ -592,12 +595,15 @@
         informativa: cfg.informativa && cfg.informativa.versione || cfg.versione,
         statistiche: api.ha("statistiche"),
         marketing: api.ha("marketing"),
-        azione
+        azione,
+        // Il registro sullo stesso sito riscrive lo stesso cookie dal server: Safari tronca
+        // a 7 giorni solo quelli scritti da JavaScript, così la scelta dura davvero 6 mesi.
+        cookie: { nome: nomeCookie, valore: valoreCookie(stato), dominio: cfg.cookie && cfg.cookie.dominio || "" }
       });
       try {
         window.fetch(cfg.endpoint, {
           method: "POST",
-          credentials: "omit",
+          credentials: "same-origin",
           keepalive: true,
           headers: { "Content-Type": "application/json" },
           body: corpo
@@ -1008,7 +1014,9 @@
         }
         if (valido) {
           stato = salvato;
-          scriviCookie(stato);
+          if (!cfg.endpoint) {
+            scriviCookie(stato);
+          }
           applica();
           quandoPronto(pubblica);
           return true;

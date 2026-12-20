@@ -48,8 +48,12 @@ describe('init', () => {
         rifiuta.click();
         expect(document.cookie).toMatch(/consenso=2\.[0-9a-f]{32}\.2026-12a\.[0-9a-z]+\.s0m0/);
         const corpo = JSON.parse(window.fetch.mock.calls[0][1].body);
-        expect(corpo).toEqual({ id: C.id(), sito: 'demo.local', versione: '2026-12a', informativa: '1.0', statistiche: false, marketing: false, azione: 'rifiuta' });
-        expect(window.fetch.mock.calls[0][1].credentials).toBe('omit');
+        const { cookie, ...resto } = corpo;
+        expect(resto).toEqual({ id: C.id(), sito: 'demo.local', versione: '2026-12a', informativa: '1.0', statistiche: false, marketing: false, azione: 'rifiuta' });
+        // stesso valore del cookie scritto dal modulo, che il server riscrive (Safari)
+        expect(cookie.nome).toBe('consenso');
+        expect(decodeURIComponent(document.cookie.match(/consenso=([^;]+)/)[1])).toBe(cookie.valore);
+        expect(window.fetch.mock.calls[0][1].credentials).toBe('same-origin'); // serve a ricevere il cookie dal server
     });
 
     it('cookie manomesso: ignorato, banner di nuovo', () => {
