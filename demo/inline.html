@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: configurazione inline</title>
+<script src="/dist/consenso.min.js"></script>
+</head>
+<body>
+<p>Configurazione scritta nella pagina, dopo lo script del modulo.</p>
+<a href="#" data-consenso-apri>Rivedi le tue scelte sui cookie</a>
+<script type="application/json" id="consenso-config">
+{ "sito": "demo.local", "versione": "inline1", "informativa": { "url": "/demo/informativa.html" },
+  "categorie": { "statistiche": { "servizi": [{ "nome": "Google Analytics 4", "tipo": "ga4", "id": "G-TEST12345", "cookie": [{ "nome": "_ga", "durata": "2 anni" }] }] } } }
+</script>
+</body>
+</html>

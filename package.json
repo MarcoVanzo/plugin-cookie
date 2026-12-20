@@ -1,0 +1,25 @@
+{
+  "name": "plugin-cookie",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Modulo consensi cookie senza dipendenze, configurabile per sito (sostituisce Cookiebot).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && vitest run && playwright test --trace off",
+    "test:unit": "npm run build && vitest run",
+    "test:e2e": "npm run build && playwright test --trace off",
+    "informativa": "node scripts/informativa.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.57.0",
+    "esbuild": "0.28.2",
+    "jsdom": "^27.0.0",
+    "vitest": "^4.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
