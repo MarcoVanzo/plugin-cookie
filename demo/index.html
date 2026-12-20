@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova modulo consensi</title>
+<script src="/dist/consenso.min.js"></script>
+<script>
+  // La configurazione arriva da demo/config.json (o ?config=altro.json).
+  (function () {
+    var f = new URLSearchParams(location.search).get('config') || 'config.json';
+    var x = new XMLHttpRequest();
+    x.open('GET', '/demo/' + f.replace(/[^a-z0-9._-]/gi, ''), false);
+    x.send();
+    var cfg = JSON.parse(x.responseText);
+    var lang = new URLSearchParams(location.search).get('lang');
+    if (lang) { document.documentElement.lang = lang; }
+    Consenso.init(cfg);
+  })();
+</script>
+<!-- Script bloccato fino al consenso statistiche (modello di mv-consulting.it) -->
+<script type="text/plain" data-consenso="statistiche">window.__bloccatoStatistiche = (window.__bloccatoStatistiche || 0) + 1;</script>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem}footer{margin-top:3rem;border-top:1px solid #ccc;padding-top:1rem}</style>
+</head>
+<body>
+<main>
+  <h1>Pagina di prova</h1>
+  <p>Contenuto del sito, sempre accessibile anche senza consenso.</p>
+  <p><a href="/demo/informativa.html">Informativa cookie</a></p>
+  <p style="height:1200px">Pagina lunga per verificare che lo scorrimento non valga come consenso.</p>
+</main>
+<footer>
+  <a href="#" data-consenso-apri>Rivedi le tue scelte sui cookie</a>
+</footer>
+<script type="text/plain" data-consenso="marketing">window.__bloccatoMarketing = 1;</script>
+</body>
+</html>

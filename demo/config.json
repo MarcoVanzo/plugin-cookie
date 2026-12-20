@@ -1,0 +1,46 @@
+{
+  "sito": "demo.local",
+  "nome": "Sito di prova",
+  "versione": "2026-12a",
+  "lingua": "auto",
+  "endpoint": "/__consenso",
+  "informativa": { "versione": "1.0", "url": { "it": "/demo/informativa.html", "en": "/demo/informativa.html" } },
+  "aspetto": { "colore": "#1f6feb", "tema": "scuro", "icona": true },
+  "categorie": {
+    "necessari": {
+      "servizi": [
+        { "nome": "Modulo consensi", "fornitore": "Titolare del sito", "finalita": { "it": "Ricorda la scelta sui cookie", "en": "Remembers your cookie choice" },
+          "cookie": [{ "nome": "consenso", "durata": { "it": "6 mesi", "en": "6 months" } }] },
+        { "nome": "Cloudflare Turnstile", "fornitore": "Cloudflare, Inc.", "finalita": { "it": "Protezione dei moduli dallo spam", "en": "Protects forms against spam" },
+          "trasferimento": "USA (EU-US Data Privacy Framework)", "privacy": "https://www.cloudflare.com/privacypolicy/",
+          "cookie": [{ "nome": "cf_clearance", "durata": { "it": "1 anno", "en": "1 year" } }] }
+      ]
+    },
+    "statistiche": {
+      "servizi": [
+        { "nome": "Google Analytics 4", "fornitore": "Google Ireland Ltd", "tipo": "ga4", "id": "G-TEST12345",
+          "finalita": { "it": "Statistiche aggregate sulle visite", "en": "Aggregate visit statistics" },
+          "trasferimento": "USA (EU-US Data Privacy Framework)", "privacy": "https://policies.google.com/privacy",
+          "cookie": [
+            { "nome": "_ga", "durata": { "it": "2 anni", "en": "2 years" } },
+            { "nome": "_ga_*", "durata": { "it": "2 anni", "en": "2 years" } }
+          ] }
+      ]
+    },
+    "marketing": {
+      "servizi": [
+        { "nome": "Meta Pixel", "fornitore": "Meta Platforms Ireland Ltd", "tipo": "meta", "id": "1234567890",
+          "finalita": { "it": "Misura delle inserzioni su Facebook e Instagram", "en": "Measures ads on Facebook and Instagram" },
+          "trasferimento": "USA (EU-US Data Privacy Framework)", "privacy": "https://www.facebook.com/privacy/policy/",
+          "cookie": [{ "nome": "_fbp", "durata": { "it": "3 mesi", "en": "3 months" } }] },
+        { "nome": "LinkedIn Insight Tag", "fornitore": "LinkedIn Ireland Unlimited Company", "tipo": "linkedin", "id": "123456",
+          "finalita": { "it": "Misura delle inserzioni su LinkedIn", "en": "Measures ads on LinkedIn" },
+          "trasferimento": "USA (EU-US Data Privacy Framework)", "privacy": "https://www.linkedin.com/legal/privacy-policy",
+          "cookie": [
+            { "nome": "bcookie", "durata": { "it": "1 anno", "en": "1 year" }, "terzaParte": true, "dominio": "linkedin.com" },
+            { "nome": "lidc", "durata": { "it": "1 giorno", "en": "1 day" }, "terzaParte": true, "dominio": "linkedin.com" }
+          ] }
+      ]
+    }
+  }
+}
