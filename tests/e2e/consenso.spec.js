@@ -192,6 +192,34 @@ test.describe('interfaccia', () => {
         await expect(page.getByLabel(/^Statistiche/)).toBeChecked();
     });
 
+    test('preferenze: modale, il focus resta dentro il pannello', async ({ page }, info) => {
+        test.skip(info.project.name === 'telefono', 'tastiera solo su desktop');
+        await prepara(page);
+        await page.goto('/demo/');
+        await page.getByRole('button', { name: 'Personalizza' }).click();
+        const dialogo = page.getByRole('dialog', { name: 'Preferenze cookie' });
+        await expect(dialogo).toHaveAttribute('aria-modal', 'true');
+        for (let i = 0; i < 25; i++) {
+            await page.keyboard.press('Tab');
+            expect(await page.evaluate(() => !!document.activeElement.closest('.consenso-card'))).toBe(true);
+        }
+        await page.keyboard.press('Shift+Tab');
+        expect(await page.evaluate(() => !!document.activeElement.closest('.consenso-card'))).toBe(true);
+    });
+
+    test('aree di tocco di almeno 44 px; pulsanti visibili anche su schermo basso', async ({ page }) => {
+        await prepara(page);
+        await page.setViewportSize({ width: 640, height: 360 });
+        await page.goto('/demo/');
+        await page.getByRole('button', { name: 'Personalizza' }).click();
+        const misure = await page.evaluate(() => [...document.querySelectorAll('.consenso-x, .consenso-sw, .consenso summary, .consenso-b, .consenso-l')]
+            .map((e) => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)));
+        expect(Math.min(...misure)).toBeGreaterThanOrEqual(44);
+        for (const nome of ['Rifiuta tutto', 'Accetta tutto', 'Salva le scelte']) {
+            await expect(page.getByRole('button', { name: nome })).toBeInViewport({ ratio: 1 });
+        }
+    });
+
     test('accessibilità (axe): banner e preferenze senza violazioni', async ({ page }) => {
         await prepara(page);
         await page.goto('/demo/');
@@ -263,7 +291,7 @@ test.describe('casi limite trovati in revisione', () => {
         await expect(page.locator('[data-consenso-tabella]')).not.toContainText('How we classify cookies');
     });
 
-    test('revoca in un\'altra scheda: la prima smette di tracciare appena torna visibile', async ({ page, context }) => {
+    test('revoca in un\'altra finestra affiancata: la prima, sempre visibile, smette subito di tracciare', async ({ page, context }) => {
         const terziA = await prepara(page);
         await page.goto('/demo/');
         await page.getByRole('button', { name: 'Accetta', exact: true }).click();
@@ -272,9 +300,9 @@ test.describe('casi limite trovati in revisione', () => {
         await prepara(altra);
         await altra.goto('/demo/');
         await altra.getByRole('link', { name: 'Rivedi le tue scelte sui cookie' }).click();
-        await Promise.all([altra.waitForEvent('load'), altra.getByRole('button', { name: 'Rifiuta tutto' }).click()]);
+        // Nessun evento di visibilità sulla prima pagina: l'avviso arriva da BroadcastChannel.
+        await Promise.all([page.waitForEvent('load'), altra.waitForEvent('load'), altra.getByRole('button', { name: 'Rifiuta tutto' }).click()]);
         terziA.length = 0;
-        await Promise.all([page.waitForEvent('load'), page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))]);
         await page.waitForTimeout(800);
         expect(terziA).toEqual([]);
         expect(await page.evaluate(() => [window.__bloccatoStatistiche, Consenso.stato.statistiche])).toEqual([undefined, false]);

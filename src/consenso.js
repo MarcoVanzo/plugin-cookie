@@ -49,6 +49,7 @@ import { informativaHTML, esc } from './informativa.js';
     var t = TESTI.it;
     var nomeCookie = 'consenso';
     var stato = null;          // {id, versione, istante, s, m}
+    var cookieSalvabile = true; // falso se il browser scarta il cookie della scelta
     var idPrecedente = null;
     var caricate = {};         // categoria -> true se i suoi strumenti girano su questa pagina
     var ascoltatori = [];
@@ -81,7 +82,10 @@ import { informativaHTML, esc } from './informativa.js';
 
     function scriviCookie(s) {
         var valore = ['2', s.id, s.versione, s.istante.toString(36), 's' + (s.s ? 1 : 0) + 'm' + (s.m ? 1 : 0)].join('.');
-        var c = nomeCookie + '=' + encodeURIComponent(valore) + '; Max-Age=' + DURATA_S + '; Path=/; SameSite=Lax';
+        // Scadenza = tempo residuo dei 6 mesi: riscrivendolo a ogni visita (Safari tronca a 7 giorni
+        // i cookie scritti da JavaScript) la scelta non dura mai più di 6 mesi dall'istante originale.
+        var residuo = Math.max(0, DURATA_S - (Math.floor(Date.now() / 1000) - s.istante));
+        var c = nomeCookie + '=' + encodeURIComponent(valore) + '; Max-Age=' + residuo + '; Path=/; SameSite=Lax';
         if (cfg.cookie && cfg.cookie.dominio) {
             c += '; Domain=' + cfg.cookie.dominio;
         }
@@ -242,11 +246,24 @@ import { informativaHTML, esc } from './informativa.js';
      * nell'ordine del documento: uno script con src blocca i successivi finché non è caricato,
      * come farebbe il browser. Si può richiamare (Consenso.attiva()) per quelli aggiunti dopo.
      */
+    var codaOccupata = false, codaAncora = false;
+
     function attivaBloccati() {
+        // Una sola catena alla volta: una seconda chiamata aspetta la fine della prima.
+        if (codaOccupata) {
+            codaAncora = true;
+            return;
+        }
+        codaOccupata = true;
         var lista = [].slice.call(document.querySelectorAll('script[type="text/plain"][data-consenso]'))
             .filter(function (v) { return api.ha(v.getAttribute('data-consenso')) && v.getAttribute('data-consenso') !== 'necessari'; });
         (function prossimo(i) {
             if (i >= lista.length) {
+                codaOccupata = false;
+                if (codaAncora) {
+                    codaAncora = false;
+                    attivaBloccati();
+                }
                 return;
             }
             var vecchio = lista[i];
@@ -336,7 +353,7 @@ import { informativaHTML, esc } from './informativa.js';
      * altrove. Se il cookie non corrisponde più allo stato in memoria, si riparte da capo.
      */
     function ricontrolla() {
-        if (!cfg || !categoriePresenti().length) {
+        if (!cfg || !categoriePresenti().length || !cookieSalvabile) {
             return;
         }
         var c = leggiCookie();
@@ -384,6 +401,10 @@ import { informativaHTML, esc } from './informativa.js';
                 keepalive: true,
                 headers: { 'Content-Type': 'application/json' },
                 body: corpo
+            }).then(function (r) {
+                if (!r.ok && window.console) {
+                    window.console.warn('[consenso] il registro ha risposto ' + r.status + ': scelta non registrata');
+                }
             }).catch(function () { /* il registro non blocca la pagina */ });
         } catch (e) { /* niente */ }
     }
@@ -403,6 +424,14 @@ import { informativaHTML, esc } from './informativa.js';
             azione = 'revoca';
         }
         scriviCookie(stato);
+        // Cookie scartato dal browser (bloccati, dominio sbagliato): la scelta vale solo in questa
+        // pagina, e il ricontrollo non deve ricaricarla a ogni ritorno sulla scheda.
+        cookieSalvabile = !!leggiCookie();
+        if (canale) {
+            try {
+                canale.postMessage('scelta');
+            } catch (e) { /* niente */ }
+        }
         registra(azione);
         chiudi();
         pubblica();
@@ -454,7 +483,7 @@ import { informativaHTML, esc } from './informativa.js';
 
     function linkInformativa(p) {
         var u = cfg.informativa && loc(cfg.informativa.url, lingua);
-        if (!/^(https?:\/\/|\/)/.test(u || '')) {
+        if (!/^(https?:\/\/|\/(?![\/\\]))/.test(u || '')) {
             return;
         }
         p.appendChild(document.createTextNode(' '));
@@ -499,6 +528,11 @@ import { informativaHTML, esc } from './informativa.js';
         // In cima al <body>: è il primo elemento raggiunto da tastiera e lettore di schermo.
         document.body.insertBefore(radice, document.body.firstChild);
         aggiornaIcona();
+        // Il banner non è modale: chi naviga con Tab sotto di esso vede l'elemento attivo sopra il banner, non coperto.
+        if (card.getAttribute('aria-modal') !== 'true') {
+            paddingPrima = document.documentElement.style.scrollPaddingBottom;
+            document.documentElement.style.scrollPaddingBottom = (card.offsetHeight + 24) + 'px';
+        }
         if (focus) {
             var primo = card.querySelector('input:not([disabled]), .consenso-b');
             if (primo) {
@@ -528,7 +562,8 @@ import { informativaHTML, esc } from './informativa.js';
         testo.appendChild(el('strong', {}, t['cat_' + id] + (fissa ? ' · ' + t.sempre_attivi : '')));
         testo.appendChild(el('span', {}, loc(c.descrizione, lingua) || t['cat_' + id + '_desc']));
         riga.appendChild(testo);
-        var sw = el('span', { 'class': 'consenso-sw' });
+        // Etichetta di 44×44 px attorno alla casella: area di tocco adeguata.
+        var sw = el('label', { 'class': 'consenso-sw', 'for': 'consenso-' + id });
         var input = el('input', { type: 'checkbox', id: 'consenso-' + id });
         input.checked = !!attiva;
         if (fissa) {
@@ -571,14 +606,36 @@ import { informativaHTML, esc } from './informativa.js';
             scegli(v('statistiche'), v('marketing'), 'personalizza');
         }));
         card.appendChild(azioni);
+        // Il pannello è un compito che l'utente ha aperto: modale, con il focus che resta dentro.
+        card.setAttribute('aria-modal', 'true');
+        radice.addEventListener('keydown', function (e) {
+            if (e.key !== 'Tab') {
+                return;
+            }
+            var f = card.querySelectorAll('button, a[href], input:not([disabled]), summary');
+            var a = f[0], z = f[f.length - 1];
+            if (e.shiftKey && (document.activeElement === a || !card.contains(document.activeElement))) {
+                e.preventDefault();
+                z.focus();
+            } else if (!e.shiftKey && document.activeElement === z) {
+                e.preventDefault();
+                a.focus();
+            }
+        });
         monta(card, focus);
     }
+
+    var paddingPrima = null;
 
     function smonta() {
         if (radice && radice.parentNode) {
             radice.parentNode.removeChild(radice);
         }
         radice = null;
+        if (paddingPrima !== null) {
+            document.documentElement.style.scrollPaddingBottom = paddingPrima;
+            paddingPrima = null;
+        }
     }
 
     /** Chiude banner o preferenze e riporta il focus su chi le aveva aperte. */
@@ -691,6 +748,20 @@ import { informativaHTML, esc } from './informativa.js';
                 window.console.warn('[consenso] ' + m);
             }
         };
+        if (o.endpoint) {
+            if (!/^[A-Za-z0-9.-]{1,80}$/.test(o.sito || '')) {
+                avvisa('con «endpoint» serve «sito» (il nome atteso dal registro): senza, le scelte non vengono registrate');
+            }
+            if (o.informativa && o.informativa.versione && !/^[A-Za-z0-9._-]{1,40}$/.test(o.informativa.versione)) {
+                avvisa('«informativa.versione» non valida (lettere, cifre, . _ -): il registro rifiuterà le scelte');
+            }
+        }
+        if (o.cookie && o.cookie.dominio) {
+            var d = String(o.cookie.dominio).replace(/^\./, ''), h = window.location.hostname;
+            if (h !== d && h.slice(-d.length - 1) !== '.' + d) {
+                avvisa('«cookie.dominio» ' + d + ' non copre ' + h + ': si usa il dominio della pagina');
+            }
+        }
         if (!(o.informativa && o.informativa.url)) {
             avvisa('manca «informativa.url»: il banner deve collegare l\'informativa (Garante, Linee guida 2021)');
         }
@@ -726,6 +797,12 @@ import { informativaHTML, esc } from './informativa.js';
                 return false;
             }
             cfg = o;
+            if (cfg.cookie && cfg.cookie.dominio) {
+                var dd = String(cfg.cookie.dominio).replace(/^\./, ''), hh = window.location.hostname;
+                if (hh !== dd && hh.slice(-dd.length - 1) !== '.' + dd) {
+                    cfg.cookie = { nome: cfg.cookie.nome };
+                }
+            }
             lingua = scegliLingua(cfg, document);
             t = testiPer(cfg, lingua);
             if (cfg.cookie && /^[A-Za-z0-9_-]{1,40}$/.test(cfg.cookie.nome || '')) {
@@ -753,6 +830,7 @@ import { informativaHTML, esc } from './informativa.js';
             }
             if (valido) {
                 stato = salvato;
+                scriviCookie(stato); // rinnovo per Safari, stessa scadenza
                 applica();
                 quandoPronto(pubblica);
                 return true;
@@ -863,6 +941,13 @@ import { informativaHTML, esc } from './informativa.js';
         }
     }
 
+    // Altre schede o finestre affiancate (sempre visibili): avvisate della scelta all'istante.
+    var canale = null;
+    try {
+        canale = new BroadcastChannel('consenso');
+        canale.onmessage = function () { ricontrolla(); };
+    } catch (e) { /* browser senza BroadcastChannel: restano pageshow, focus e visibilitychange */ }
+    window.addEventListener('focus', function () { ricontrolla(); });
     window.addEventListener('pageshow', function (e) {
         if (e.persisted) {
             ricontrolla();

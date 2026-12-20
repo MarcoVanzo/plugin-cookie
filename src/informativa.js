@@ -14,7 +14,7 @@ export function esc(s) {
 }
 
 function urlSicuro(u) {
-    return /^(https?:\/\/|\/)/.test(u || '') ? u : '';
+    return /^(https?:\/\/|\/(?![\/\\]))/.test(u || '') ? u : '';
 }
 
 /**

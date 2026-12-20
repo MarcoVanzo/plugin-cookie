@@ -116,13 +116,18 @@ Uno per titolare.
   `server/sql/consenso.sql`.
 - Solo dalle origini dichiarate in configurazione (con preflight CORS per un registro su
   un altro dominio); validazione stretta di ogni campo.
-- Le righe oltre i 24 mesi si cancellano da sole durante l'uso normale, quindi non serve un
-  cron. Chi ce l'ha può usare anche `server/php/pulizia.php`.
+- Le righe oltre i 24 mesi si cancellano da sole alla prima richiesta di ogni giorno,
+  quindi non serve un cron. Chi ce l'ha può usare anche `server/php/pulizia.php`.
 - Campi salvati: `id_casuale`, `ts` (UTC, dal server), `sito`, `versione_config`,
   `versione_informativa`, `statistiche`, `marketing`, `azione` (accetta, rifiuta, chiudi,
   personalizza, revoca).
 - **Niente IP né user-agent.** Il limite anti-abuso usa un contatore orario con l'hash
-  salato dell'indirizzo, che si cancella da solo.
+  salato dell'indirizzo, che si cancella da solo. I contatori stanno in `consenso_limiti/`
+  accanto all'endpoint (non in `/tmp`, condivisa sugli hosting) e la cartella si protegge
+  con un proprio `.htaccess`.
+- Dietro un proxy che mette il proprio indirizzo in `REMOTE_ADDR`, impostare
+  `intestazione_ip` (es. `HTTP_X_FORWARDED_FOR`): altrimenti tutti i visitatori contano
+  come uno solo e il limite scatta per tutti.
 - Le credenziali stanno in `consenso.config.php`, fuori dal repo: vedi
   `consenso.config.example.php`.
 

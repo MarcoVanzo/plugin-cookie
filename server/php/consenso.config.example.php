@@ -12,8 +12,13 @@ return [
     'origini'  => ['https://www.esempio.it'],
     // Scelte accettate per ora dallo stesso indirizzo (anti-abuso).
     'limite_ora' => 300,
+    // Scelte accettate per ora in tutto (anti-abuso con indirizzi a rotazione).
+    'limite_globale_ora' => 5000,
     // Segreto casuale per l'hash dell'indirizzo nel contatore anti-abuso (es. bin2hex(random_bytes(16))).
     'sale' => 'CAMBIAMI',
-    // Mesi di conservazione; la pulizia gira da sola, in media una richiesta ogni 200.
+    // Dietro un proxy che mette il proprio indirizzo in REMOTE_ADDR: header con l'indirizzo reale
+    // (es. 'HTTP_X_FORWARDED_FOR'). Lasciare vuoto se REMOTE_ADDR è già quello del visitatore.
+    'intestazione_ip' => '',
+    // Mesi di conservazione; la pulizia gira da sola una volta al giorno.
     'conservazione_mesi' => 24,
 ];

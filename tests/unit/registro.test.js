@@ -20,7 +20,7 @@ describe.skipIf(!php)('consenso.php', () => {
         const dir = mkdtempSync(join(tmpdir(), 'consenso-'));
         mkdirSync(join(dir, 'pub'));
         copyFileSync('server/php/consenso.php', join(dir, 'pub', 'consenso.php'));
-        writeFileSync(join(dir, 'config-consenso.php'), `<?php return ['dsn'=>'mysql:host=127.0.0.1;port=1;dbname=x','utente'=>'x','password'=>'x','siti'=>['www.esempio.it'],'origini'=>['${ORIGINE}'],'limite_ora'=>4,'sale'=>'s','cartella_limiti'=>'${dir}'];`);
+        writeFileSync(join(dir, 'config-consenso.php'), `<?php return ['dsn'=>'mysql:host=127.0.0.1;port=1;dbname=x','utente'=>'x','password'=>'x','siti'=>['www.esempio.it'],'origini'=>['${ORIGINE}'],'limite_ora'=>4,'sale'=>'s','intestazione_ip'=>'HTTP_X_FORWARDED_FOR','cartella_limiti'=>'${dir}'];`);
         server = spawn('php', ['-S', `127.0.0.1:${PORTA}`, '-t', join(dir, 'pub')], { stdio: 'ignore' });
         await new Promise((r) => setTimeout(r, 600));
     });
@@ -58,6 +58,22 @@ describe.skipIf(!php)('consenso.php', () => {
     it('richiesta valida: arriva al database (qui assente: 500), poi il limite orario: 429', async () => {
         const esiti = [];
         for (let i = 0; i < 5; i++) esiti.push((await invia(valido)).status);
+        expect(esiti).toEqual([500, 500, 500, 500, 429]);
+    });
+
+    it('X-Forwarded-For: conta l\'ultimo indirizzo (del proxy), il primo inventato non aggira il limite', async () => {
+        const esiti = [];
+        for (let i = 0; i < 5; i++) {
+            esiti.push((await invia(valido, { Origin: ORIGINE, 'X-Forwarded-For': `10.0.0.${i}, 203.0.113.7` })).status);
+        }
+        expect(esiti).toEqual([500, 500, 500, 500, 429]);
+    });
+
+    it('IPv6: indirizzi diversi della stessa rete /64 contano come uno', async () => {
+        const esiti = [];
+        for (let i = 0; i < 5; i++) {
+            esiti.push((await invia(valido, { Origin: ORIGINE, 'X-Forwarded-For': `2001:db8:1:2::${i + 1}` })).status);
+        }
         expect(esiti).toEqual([500, 500, 500, 500, 429]);
     });
 });

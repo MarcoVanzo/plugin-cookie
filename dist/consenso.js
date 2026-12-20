@@ -4,40 +4,52 @@
   var consenso_default = `/* Banner consensi. Colori via variabili: --consenso-accento, --consenso-testo-accento,
    --consenso-sfondo, --consenso-testo. \xABAccetta\xBB e \xABRifiuta\xBB hanno sempre lo stesso stile. */
 /* Valori predefiniti in :where(), specificit\xE0 zero: il foglio di stile del sito li sovrascrive con un semplice .consenso{...}. */
-:where(.consenso){font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--consenso-accento:#1f6feb;--consenso-testo-accento:#fff;--consenso-sfondo:#141414;--consenso-testo:#f2f2f2;--consenso-tenue:#c9c9c9;--consenso-bordo:#2c2c2c}
+:where(.consenso){font:max(15px,.9375rem)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--consenso-accento:#1f6feb;--consenso-testo-accento:#fff;--consenso-sfondo:#141414;--consenso-testo:#f2f2f2;--consenso-tenue:#c9c9c9;--consenso-bordo:#2c2c2c}
 :where(.consenso.consenso-chiaro){--consenso-sfondo:#fff;--consenso-testo:#161616;--consenso-tenue:#444;--consenso-bordo:#d6d6d6}
-.consenso{position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;display:flex;justify-content:center;pointer-events:none}
+.consenso{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;justify-content:center;pointer-events:none}
 .consenso *{box-sizing:border-box;letter-spacing:normal;text-transform:none}
 .consenso h2,.consenso p,.consenso label,.consenso strong,.consenso span,.consenso ul,.consenso li{padding:0;background:none;text-align:left;font-family:inherit;color:inherit}
-.consenso-card{pointer-events:auto;position:relative;width:100%;max-width:640px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--consenso-sfondo);color:var(--consenso-testo);border:1px solid var(--consenso-bordo);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:20px 20px 16px}
-.consenso h2{margin:0 40px 6px 0;font-size:17px;line-height:1.3;font-weight:700}
+.consenso-card{pointer-events:auto;position:relative;width:100%;max-width:640px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;background:var(--consenso-sfondo);color:var(--consenso-testo);border:1px solid var(--consenso-bordo);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:20px 20px 16px}
+.consenso h2{margin:0 44px 6px 0;font-size:1.1333em;line-height:1.3;font-weight:700}
 .consenso p{margin:0 0 12px;color:var(--consenso-tenue)}
 .consenso a{color:var(--consenso-testo);text-decoration:underline;text-underline-offset:2px}
-.consenso-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--consenso-testo);font-size:24px;line-height:1;cursor:pointer}
-.consenso-x:hover{background:rgba(127,127,127,.18)}
+.consenso-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--consenso-testo);font-size:24px;line-height:1;cursor:pointer}
 .consenso-azioni{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.consenso-b{flex:1 1 140px;min-height:44px;padding:10px 16px;border:0;border-radius:10px;font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer;background:var(--consenso-accento);color:var(--consenso-testo-accento)}
-.consenso-l{flex:1 1 100%;min-height:44px;padding:8px;border:0;background:transparent;color:var(--consenso-testo);font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.consenso button:focus-visible,.consenso a:focus-visible,.consenso input:focus-visible,.consenso summary:focus-visible,.consenso-icona:focus-visible{outline:3px solid var(--consenso-accento);outline-offset:2px}
+.consenso-b{flex:1 1 100px;min-height:44px;padding:8px 14px;border:2px solid transparent;border-radius:10px;font-family:inherit;font-size:1em;font-weight:600;line-height:1.2;cursor:pointer;background:var(--consenso-accento);color:var(--consenso-testo-accento)}
+.consenso-l{flex:1 1 100%;min-height:44px;padding:8px;border:0;background:transparent;color:var(--consenso-testo);font-family:inherit;font-size:.9333em;font-weight:600;line-height:1.2;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.consenso button:focus-visible,.consenso a:focus-visible,.consenso input:focus-visible,.consenso summary:focus-visible,.consenso-icona:focus-visible{outline:3px solid var(--consenso-testo);outline-offset:2px}
 .consenso-cat{padding:12px 0;border-top:1px solid var(--consenso-bordo)}
 .consenso-cat:last-of-type{border-bottom:1px solid var(--consenso-bordo);margin-bottom:14px}
+/* Pannello: i pulsanti restano visibili mentre le categorie scorrono; \xABSalva le scelte\xBB \xE8 un pulsante a contorno. */
+.consenso-cat~.consenso-azioni{position:sticky;bottom:-16px;margin:0 -20px -16px;padding:12px 20px 16px;background:var(--consenso-sfondo);border-top:1px solid var(--consenso-bordo)}
+.consenso-cat:last-of-type{border-bottom:0;margin-bottom:0}
+.consenso-cat~.consenso-azioni .consenso-l{order:3;border:2px solid var(--consenso-accento);border-radius:10px;text-decoration:none}
 .consenso-riga{display:flex;gap:12px;align-items:flex-start}
-.consenso-riga label{flex:1;cursor:pointer}
-.consenso-cat strong{display:block;font-size:15px}
-.consenso-cat span{display:block;color:var(--consenso-tenue);font-size:13.5px}
-.consenso-sw{flex:none;padding-top:2px}
+.consenso-riga label:not(.consenso-sw){flex:1;cursor:pointer}
+.consenso-cat strong{display:block;font-size:1em}
+.consenso-cat span{display:block;color:var(--consenso-tenue);font-size:.9333em}
+.consenso-sw{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px 0 0;cursor:pointer}
 .consenso-sw input{width:24px;height:24px;margin:0;accent-color:var(--consenso-accento);cursor:pointer}
-.consenso-sw input:disabled{cursor:not-allowed;opacity:.6}
-.consenso details{margin-top:6px;font-size:13.5px;color:var(--consenso-tenue)}
-.consenso summary{cursor:pointer;min-height:32px;padding:4px 0}
+.consenso-sw input:disabled{cursor:default}
+.consenso details{margin-top:2px;font-size:.9333em;color:var(--consenso-tenue)}
+.consenso summary{cursor:pointer;min-height:44px;padding:10px 0;width:max-content;max-width:100%}
 .consenso details ul{margin:4px 0 0 18px}
-.consenso-icona{position:fixed;left:12px;bottom:12px;z-index:2147482999;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.2);background:#fff;color:#161616;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.consenso-icona{position:fixed;left:12px;bottom:var(--consenso-icona-basso,calc(12px + env(safe-area-inset-bottom,0px)));z-index:2147482999;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.2);background:#fff;color:#161616;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .consenso-icona[hidden]{display:none}
 .consenso-icona svg{width:24px;height:24px}
 .consenso-icona[data-stato="tutti"]::after,.consenso-icona[data-stato="parziale"]::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#2da44e;border:2px solid #fff}
 .consenso-icona[data-stato="parziale"]::after{background:#d4a72c}
-@media (min-width:560px){.consenso-l{flex:0 0 auto;margin-left:auto}}
-@media (prefers-reduced-motion:no-preference){.consenso-card{animation:consenso-su .2s ease-out}@keyframes consenso-su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+.consenso h2,.consenso li{overflow-wrap:anywhere}
+/* Tocco da app: niente lampo azzurro, niente ritardo del doppio tocco, risposta alla pressione uguale per tutti i pulsanti. */
+.consenso button,.consenso summary,.consenso-sw,.consenso-icona{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.consenso-b,.consenso-l{transition:transform .12s cubic-bezier(.23,1,.32,1),filter .12s}
+.consenso-b:active,.consenso-l:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.consenso-b:hover{filter:brightness(1.08)}.consenso-x:hover,.consenso-l:hover{background:rgba(127,127,127,.18)}}
+@media (min-width:560px){.consenso-l{flex:0 0 auto;margin-left:auto}.consenso-cat~.consenso-azioni .consenso-l{flex:1 1 100%;margin-left:0}}
+@media (max-height:500px){.consenso-card{padding:12px 16px}.consenso p{margin-bottom:8px}.consenso-cat~.consenso-azioni{bottom:-12px;margin:0 -16px -12px;padding:8px 16px 12px}}
+/* Contrasto elevato (Windows): i pulsanti restano riconoscibili come pulsanti. */
+@media (forced-colors:active){.consenso-card{border-color:CanvasText}.consenso-x{border-color:ButtonText}}
+@media (prefers-reduced-motion:no-preference){.consenso-card{animation:consenso-su .2s cubic-bezier(.23,1,.32,1)}@keyframes consenso-su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 @media print{.consenso,.consenso-icona{display:none!important}}
 /* Tabelle dell'informativa: stile minimo e neutro, in :where() perch\xE9 il sito lo possa sostituire. */
 :where(.consenso-tab-wrap){overflow-x:auto;margin:0 0 16px}
@@ -179,7 +191,7 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function urlSicuro(u) {
-    return /^(https?:\/\/|\/)/.test(u || "") ? u : "";
+    return /^(https?:\/\/|\/(?![\/\\]))/.test(u || "") ? u : "";
   }
   function informativaHTML(cfg, lingua, opzioni) {
     const t = testiPer(cfg, lingua);
@@ -257,6 +269,7 @@
     var t = TESTI.it;
     var nomeCookie = "consenso";
     var stato = null;
+    var cookieSalvabile = true;
     var idPrecedente = null;
     var caricate = {};
     var ascoltatori = [];
@@ -285,7 +298,8 @@
     }
     function scriviCookie(s) {
       var valore = ["2", s.id, s.versione, s.istante.toString(36), "s" + (s.s ? 1 : 0) + "m" + (s.m ? 1 : 0)].join(".");
-      var c = nomeCookie + "=" + encodeURIComponent(valore) + "; Max-Age=" + DURATA_S + "; Path=/; SameSite=Lax";
+      var residuo = Math.max(0, DURATA_S - (Math.floor(Date.now() / 1e3) - s.istante));
+      var c = nomeCookie + "=" + encodeURIComponent(valore) + "; Max-Age=" + residuo + "; Path=/; SameSite=Lax";
       if (cfg.cookie && cfg.cookie.dominio) {
         c += "; Domain=" + cfg.cookie.dominio;
       }
@@ -440,12 +454,23 @@
         }
       }
     };
+    var codaOccupata = false, codaAncora = false;
     function attivaBloccati() {
+      if (codaOccupata) {
+        codaAncora = true;
+        return;
+      }
+      codaOccupata = true;
       var lista = [].slice.call(document.querySelectorAll('script[type="text/plain"][data-consenso]')).filter(function(v) {
         return api.ha(v.getAttribute("data-consenso")) && v.getAttribute("data-consenso") !== "necessari";
       });
       (function prossimo(i) {
         if (i >= lista.length) {
+          codaOccupata = false;
+          if (codaAncora) {
+            codaAncora = false;
+            attivaBloccati();
+          }
           return;
         }
         var vecchio = lista[i];
@@ -530,7 +555,7 @@
       quandoPronto(attivaBloccati);
     }
     function ricontrolla() {
-      if (!cfg || !categoriePresenti().length) {
+      if (!cfg || !categoriePresenti().length || !cookieSalvabile) {
         return;
       }
       var c = leggiCookie();
@@ -576,6 +601,10 @@
           keepalive: true,
           headers: { "Content-Type": "application/json" },
           body: corpo
+        }).then(function(r) {
+          if (!r.ok && window.console) {
+            window.console.warn("[consenso] il registro ha risposto " + r.status + ": scelta non registrata");
+          }
         }).catch(function() {
         });
       } catch (e) {
@@ -594,6 +623,13 @@
         azione = "revoca";
       }
       scriviCookie(stato);
+      cookieSalvabile = !!leggiCookie();
+      if (canale) {
+        try {
+          canale.postMessage("scelta");
+        } catch (e) {
+        }
+      }
       registra(azione);
       chiudi();
       pubblica();
@@ -641,7 +677,7 @@
     }
     function linkInformativa(p) {
       var u = cfg.informativa && loc(cfg.informativa.url, lingua);
-      if (!/^(https?:\/\/|\/)/.test(u || "")) {
+      if (!/^(https?:\/\/|\/(?![\/\\]))/.test(u || "")) {
         return;
       }
       p.appendChild(document.createTextNode(" "));
@@ -681,6 +717,10 @@
     function monta(card, focus) {
       document.body.insertBefore(radice, document.body.firstChild);
       aggiornaIcona();
+      if (card.getAttribute("aria-modal") !== "true") {
+        paddingPrima = document.documentElement.style.scrollPaddingBottom;
+        document.documentElement.style.scrollPaddingBottom = card.offsetHeight + 24 + "px";
+      }
       if (focus) {
         var primo = card.querySelector("input:not([disabled]), .consenso-b");
         if (primo) {
@@ -714,7 +754,7 @@
       testo.appendChild(el("strong", {}, t["cat_" + id] + (fissa ? " \xB7 " + t.sempre_attivi : "")));
       testo.appendChild(el("span", {}, loc(c.descrizione, lingua) || t["cat_" + id + "_desc"]));
       riga.appendChild(testo);
-      var sw = el("span", { "class": "consenso-sw" });
+      var sw = el("label", { "class": "consenso-sw", "for": "consenso-" + id });
       var input = el("input", { type: "checkbox", id: "consenso-" + id });
       input.checked = !!attiva;
       if (fissa) {
@@ -760,13 +800,33 @@
         scegli(v("statistiche"), v("marketing"), "personalizza");
       }));
       card.appendChild(azioni);
+      card.setAttribute("aria-modal", "true");
+      radice.addEventListener("keydown", function(e) {
+        if (e.key !== "Tab") {
+          return;
+        }
+        var f = card.querySelectorAll("button, a[href], input:not([disabled]), summary");
+        var a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === a || !card.contains(document.activeElement))) {
+          e.preventDefault();
+          z.focus();
+        } else if (!e.shiftKey && document.activeElement === z) {
+          e.preventDefault();
+          a.focus();
+        }
+      });
       monta(card, focus);
     }
+    var paddingPrima = null;
     function smonta() {
       if (radice && radice.parentNode) {
         radice.parentNode.removeChild(radice);
       }
       radice = null;
+      if (paddingPrima !== null) {
+        document.documentElement.style.scrollPaddingBottom = paddingPrima;
+        paddingPrima = null;
+      }
     }
     function chiudi() {
       var aveva = !!radice;
@@ -872,6 +932,20 @@
           window.console.warn("[consenso] " + m);
         }
       };
+      if (o.endpoint) {
+        if (!/^[A-Za-z0-9.-]{1,80}$/.test(o.sito || "")) {
+          avvisa("con \xABendpoint\xBB serve \xABsito\xBB (il nome atteso dal registro): senza, le scelte non vengono registrate");
+        }
+        if (o.informativa && o.informativa.versione && !/^[A-Za-z0-9._-]{1,40}$/.test(o.informativa.versione)) {
+          avvisa("\xABinformativa.versione\xBB non valida (lettere, cifre, . _ -): il registro rifiuter\xE0 le scelte");
+        }
+      }
+      if (o.cookie && o.cookie.dominio) {
+        var d = String(o.cookie.dominio).replace(/^\./, ""), h = window.location.hostname;
+        if (h !== d && h.slice(-d.length - 1) !== "." + d) {
+          avvisa("\xABcookie.dominio\xBB " + d + " non copre " + h + ": si usa il dominio della pagina");
+        }
+      }
       if (!(o.informativa && o.informativa.url)) {
         avvisa("manca \xABinformativa.url\xBB: il banner deve collegare l'informativa (Garante, Linee guida 2021)");
       }
@@ -904,6 +978,12 @@
           return false;
         }
         cfg = o;
+        if (cfg.cookie && cfg.cookie.dominio) {
+          var dd = String(cfg.cookie.dominio).replace(/^\./, ""), hh = window.location.hostname;
+          if (hh !== dd && hh.slice(-dd.length - 1) !== "." + dd) {
+            cfg.cookie = { nome: cfg.cookie.nome };
+          }
+        }
         lingua = scegliLingua(cfg, document);
         t = testiPer(cfg, lingua);
         if (cfg.cookie && /^[A-Za-z0-9_-]{1,40}$/.test(cfg.cookie.nome || "")) {
@@ -928,6 +1008,7 @@
         }
         if (valido) {
           stato = salvato;
+          scriviCookie(stato);
           applica();
           quandoPronto(pubblica);
           return true;
@@ -1023,6 +1104,17 @@
         document.addEventListener("DOMContentLoaded", cercaInline);
       }
     }
+    var canale = null;
+    try {
+      canale = new BroadcastChannel("consenso");
+      canale.onmessage = function() {
+        ricontrolla();
+      };
+    } catch (e) {
+    }
+    window.addEventListener("focus", function() {
+      ricontrolla();
+    });
     window.addEventListener("pageshow", function(e) {
       if (e.persisted) {
         ricontrolla();

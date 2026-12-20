@@ -33,6 +33,13 @@ describe('informativa generata', () => {
         expect(html).not.toContain('javascript:');
     });
 
+    it('scarta gli URL che sembrano interni ma portano fuori (//host, /\\host)', () => {
+        const cfg = (u) => ({ versione: 'x', categorie: { statistiche: { servizi: [{ nome: 'S', privacy: u, cookie: [] }] } } });
+        expect(informativaHTML(cfg('//cattivo.example/x'), 'it')).not.toContain('cattivo.example');
+        expect(informativaHTML(cfg('/\\cattivo.example/x'), 'it')).not.toContain('cattivo.example');
+        expect(informativaHTML(cfg('/privacy'), 'it')).toContain('href="/privacy"');
+    });
+
     it('categoria assente: non compare; necessari compare sempre', () => {
         const html = informativaHTML({ versione: 'x', categorie: { statistiche: { servizi: [] } } }, 'it');
         expect(html).toContain('<h3>Necessari</h3>');
