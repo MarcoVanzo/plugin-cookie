@@ -509,8 +509,9 @@ import { informativaHTML, esc } from './informativa.js';
         }
         var card = el('div', { 'class': 'consenso-card', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'consenso-titolo', 'aria-describedby': 'consenso-desc' });
         card.appendChild(el('h2', { id: 'consenso-titolo' }, titolo));
-        var x = bottone('consenso-x', '×', suX);
+        var x = bottone('consenso-x', '', suX);
         x.setAttribute('aria-label', stato ? t.chiudi_solo : t.chiudi);
+        x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
         card.appendChild(x);
         radice.appendChild(card);
         radice.addEventListener('keydown', function (e) {
@@ -550,9 +551,20 @@ import { informativaHTML, esc } from './informativa.js';
 
     function mostraBanner() {
         var card = contenitore(formato(t.titolo, { sito: cfg.nome || cfg.sito || window.location.hostname }), chiudiConX);
-        var p = el('p', { id: 'consenso-desc' }, formato(t.intro, { cosa: cosaUsiamo() }));
-        linkInformativa(p);
+        // Due livelli: la frase principale (cosa usiamo) e, più piccola, la nota (X, ripensamento, informativa).
+        // Il testo del sito li separa con una riga vuota; senza, resta un paragrafo solo.
+        var parti = formato(t.intro, { cosa: cosaUsiamo() }).split(/\n\s*\n/);
+        var p = el('p', { id: 'consenso-desc' }, parti[0].trim());
         card.appendChild(p);
+        var resto = parti.slice(1).join(' ').trim();
+        if (resto) {
+            var nota = el('p', { id: 'consenso-nota', 'class': 'consenso-nota' }, resto);
+            linkInformativa(nota);
+            card.appendChild(nota);
+            card.setAttribute('aria-describedby', 'consenso-desc consenso-nota');
+        } else {
+            linkInformativa(p);
+        }
         var azioni = el('div', { 'class': 'consenso-azioni' });
         azioni.appendChild(bottone('consenso-b', t.rifiuta, function () { scegli(false, false, 'rifiuta'); }));
         azioni.appendChild(bottone('consenso-b', t.accetta, function () { scegli(true, true, 'accetta'); }));
@@ -615,6 +627,7 @@ import { informativaHTML, esc } from './informativa.js';
         card.appendChild(azioni);
         // Il pannello è un compito che l'utente ha aperto: modale, con il focus che resta dentro.
         card.setAttribute('aria-modal', 'true');
+        radice.className += ' consenso-pannello';
         radice.addEventListener('keydown', function (e) {
             if (e.key !== 'Tab') {
                 return;
