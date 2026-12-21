@@ -243,6 +243,16 @@ test.describe('interfaccia', () => {
         await expect(page.getByRole('dialog', { name: 'Preferenze cookie' })).toBeVisible();
     });
 
+    test('testo su due livelli: la nota con la X e il link all\'informativa sta sotto la frase principale', async ({ page }) => {
+        await prepara(page);
+        await page.goto('/demo/');
+        const nota = page.locator('.consenso-nota');
+        await expect(nota).toContainText('Chiudendo con la X');
+        await expect(nota.getByRole('link', { name: 'Informativa cookie' })).toBeVisible();
+        await expect(page.locator('#consenso-desc')).not.toContainText('Chiudendo');
+        await expect(banner(page)).toHaveAttribute('aria-describedby', 'consenso-desc consenso-nota');
+    });
+
     test('il banner sta nello schermo e non blocca il contenuto', async ({ page }) => {
         await prepara(page);
         await page.goto('/demo/');

@@ -103,9 +103,9 @@ Esempio completo: [`demo/config.json`](demo/config.json).
 | `endpoint` | URL del registro (POST JSON). Vuoto = nessun registro |
 | `lingua` | `auto` (da `<html lang>`), `it` o `en` |
 | `categorie.necessari/statistiche/marketing.servizi[]` | `nome`, `fornitore`, `tipo`, `id`, `finalita`, `trasferimento`, `privacy`, `cookie[]` (`nome`, `durata`, `terzaParte`, `dominio`; `_ga*` = prefisso) |
-| `aspetto` | `colore` (#rrggbb; il testo dei pulsanti è scelto per il contrasto WCAG, avviso sotto 4,5:1), `tema` (`scuro`/`chiaro`), `icona` (pulsante fisso con lo stato). In alternativa si vestono le variabili `--consenso-*` dal CSS del sito con `.consenso{...}` |
+| `aspetto` | `colore` (#rrggbb: focus, interruttori e «Salva le scelte»; «Accetta» e «Rifiuta» restano neutri e identici), `tema` (`scuro`/`chiaro`), `icona` (pulsante fisso con lo stato). In alternativa si vestono le variabili `--consenso-*` dal CSS del sito con `.consenso{...}`: `sfondo`, `testo`, `tenue`, `nota`, `bordo`, `pulsante`, `pulsante-hover`, `pulsante-bordo`, `accento`, `testo-accento`, `raggio` |
 | `cookie.nome`, `cookie.dominio` | predefiniti: `consenso`, dominio corrente |
-| `testi.it/en.*` | sovrascrivono i testi predefiniti (`src/testi.js`) |
+| `testi.it/en.*` | sovrascrivono i testi predefiniti (`src/testi.js`). In `intro` una riga vuota (`\n\n`) separa la frase principale dalla nota più piccola (X, ripensamento, link all'informativa) |
 | `css` | `false` per servire `dist/consenso.css` a parte (CSP senza `'unsafe-inline'` sugli stili) |
 
 ## Registro dei consensi

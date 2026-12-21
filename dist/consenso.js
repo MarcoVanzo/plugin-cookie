@@ -1,55 +1,64 @@
-/*! consenso.js v0.1.0 – MIT – github.com/MarcoVanzo/plugin-cookie */
+/*! consenso.js v0.2.0 – MIT – github.com/MarcoVanzo/plugin-cookie */
 (() => {
   // src/consenso.css
-  var consenso_default = `/* Banner consensi. Colori via variabili: --consenso-accento, --consenso-testo-accento,
-   --consenso-sfondo, --consenso-testo. \xABAccetta\xBB e \xABRifiuta\xBB hanno sempre lo stesso stile. */
+  var consenso_default = `/* Banner consensi. Colori via variabili: --consenso-accento (focus, interruttori), --consenso-sfondo, --consenso-testo,
+   --consenso-tenue, --consenso-nota, --consenso-bordo, --consenso-pulsante. \xABAccetta\xBB e \xABRifiuta\xBB hanno sempre lo stesso stile. */
 /* Valori predefiniti in :where(), specificit\xE0 zero: il foglio di stile del sito li sovrascrive con un semplice .consenso{...}. */
-:where(.consenso){font:max(15px,.9375rem)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--consenso-accento:#1f6feb;--consenso-testo-accento:#fff;--consenso-sfondo:#141414;--consenso-testo:#f2f2f2;--consenso-tenue:#c9c9c9;--consenso-bordo:#2c2c2c}
-:where(.consenso.consenso-chiaro){--consenso-sfondo:#fff;--consenso-testo:#161616;--consenso-tenue:#444;--consenso-bordo:#d6d6d6}
-.consenso{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;justify-content:center;pointer-events:none}
+:where(.consenso){font:400 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;--consenso-accento:#3b82f6;--consenso-testo-accento:#fff;--consenso-sfondo:#141416;--consenso-testo:#f4f4f5;--consenso-tenue:#c4c4cc;--consenso-nota:#a1a1aa;--consenso-bordo:rgba(255,255,255,.1);--consenso-pulsante:rgba(255,255,255,.08);--consenso-pulsante-hover:rgba(255,255,255,.14);--consenso-pulsante-bordo:rgba(255,255,255,.14);--consenso-raggio:16px}
+:where(.consenso.consenso-chiaro){--consenso-sfondo:#fff;--consenso-testo:#18181b;--consenso-tenue:#3f3f46;--consenso-nota:#52525b;--consenso-bordo:rgba(0,0,0,.1);--consenso-pulsante:rgba(0,0,0,.05);--consenso-pulsante-hover:rgba(0,0,0,.09);--consenso-pulsante-bordo:rgba(0,0,0,.14)}
+.consenso{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;justify-content:center;pointer-events:none}
 .consenso *{box-sizing:border-box;letter-spacing:normal;text-transform:none}
 .consenso h2,.consenso p,.consenso label,.consenso strong,.consenso span,.consenso ul,.consenso li{padding:0;background:none;text-align:left;font-family:inherit;color:inherit}
-.consenso-card{pointer-events:auto;position:relative;width:100%;max-width:640px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;background:var(--consenso-sfondo);color:var(--consenso-testo);border:1px solid var(--consenso-bordo);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:20px 20px 16px}
-.consenso h2{margin:0 44px 6px 0;font-size:1.1333em;line-height:1.3;font-weight:700}
-.consenso p{margin:0 0 12px;color:var(--consenso-tenue)}
-.consenso a{color:var(--consenso-testo);text-decoration:underline;text-underline-offset:2px}
-.consenso-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--consenso-testo);font-size:24px;line-height:1;cursor:pointer}
-.consenso-azioni{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.consenso-b{flex:1 1 100px;min-height:44px;padding:8px 14px;border:2px solid transparent;border-radius:10px;font-family:inherit;font-size:1em;font-weight:600;line-height:1.2;cursor:pointer;background:var(--consenso-accento);color:var(--consenso-testo-accento)}
-.consenso-l{flex:1 1 100%;min-height:44px;padding:8px;border:0;background:transparent;color:var(--consenso-testo);font-family:inherit;font-size:.9333em;font-weight:600;line-height:1.2;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.consenso button:focus-visible,.consenso a:focus-visible,.consenso input:focus-visible,.consenso summary:focus-visible,.consenso-icona:focus-visible{outline:3px solid var(--consenso-testo);outline-offset:2px}
-.consenso-cat{padding:12px 0;border-top:1px solid var(--consenso-bordo)}
-.consenso-cat:last-of-type{border-bottom:1px solid var(--consenso-bordo);margin-bottom:14px}
-/* Pannello: i pulsanti restano visibili mentre le categorie scorrono; \xABSalva le scelte\xBB \xE8 un pulsante a contorno. */
-.consenso-cat~.consenso-azioni{position:sticky;bottom:-16px;margin:0 -20px -16px;padding:12px 20px 16px;background:var(--consenso-sfondo);border-top:1px solid var(--consenso-bordo)}
-.consenso-cat:last-of-type{border-bottom:0;margin-bottom:0}
-.consenso-cat~.consenso-azioni .consenso-l{order:3;border:2px solid var(--consenso-accento);border-radius:10px;text-decoration:none}
-.consenso-riga{display:flex;gap:12px;align-items:flex-start}
+.consenso-card{pointer-events:auto;position:relative;width:100%;max-width:440px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;background:var(--consenso-sfondo);color:var(--consenso-testo);border:1px solid var(--consenso-bordo);border-radius:var(--consenso-raggio);box-shadow:0 1px 2px rgba(0,0,0,.2),0 24px 48px -12px rgba(0,0,0,.55);padding:20px}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.consenso-card{background:color-mix(in srgb,var(--consenso-sfondo) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}}
+.consenso h2{margin:0 40px 8px 0;font-size:1.0667em;line-height:1.35;font-weight:650;letter-spacing:-.01em}
+.consenso p{margin:0 0 10px;color:var(--consenso-tenue)}
+.consenso p.consenso-nota{margin:0 0 16px;font-size:14px;line-height:1.45;color:var(--consenso-nota)}
+.consenso a{color:var(--consenso-testo);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px;font-weight:500}
+.consenso-x{position:absolute;top:8px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:10px;background:transparent;color:var(--consenso-nota);cursor:pointer}
+.consenso-x svg{width:18px;height:18px;display:block}
+.consenso-azioni{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.consenso-b{min-height:44px;padding:10px 14px;border:1px solid var(--consenso-pulsante-bordo);border-radius:10px;font-family:inherit;font-size:1em;font-weight:600;line-height:1.2;cursor:pointer;background:var(--consenso-pulsante);color:var(--consenso-testo)}
+.consenso-l{min-height:44px;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:var(--consenso-tenue);font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:3px}
+.consenso button:focus-visible,.consenso a:focus-visible,.consenso input:focus-visible,.consenso summary:focus-visible,.consenso-icona:focus-visible{outline:2px solid var(--consenso-accento);outline-offset:2px}
+/* Pannello preferenze: pi\xF9 largo, categorie in riquadri, interruttori, pulsanti fissi in fondo. */
+.consenso-card[aria-modal="true"]{max-width:560px}
+.consenso-cat{margin:0 0 8px;padding:12px 14px;border:1px solid var(--consenso-bordo);border-radius:12px;background:var(--consenso-pulsante)}
+.consenso-cat:last-of-type{margin-bottom:0}
+.consenso-cat~.consenso-azioni{grid-template-columns:1fr 1fr;position:sticky;bottom:-20px;margin:16px -20px -20px;padding:14px 20px 20px;background:var(--consenso-sfondo);border-top:1px solid var(--consenso-bordo)}
+.consenso-cat~.consenso-azioni .consenso-l{grid-column:1/-1;order:-1;background:var(--consenso-accento);color:var(--consenso-testo-accento);text-decoration:none;font-size:1em}
+.consenso-riga{display:flex;gap:12px;align-items:center}
 .consenso-riga label:not(.consenso-sw){flex:1;cursor:pointer}
-.consenso-cat strong{display:block;font-size:1em}
-.consenso-cat span{display:block;color:var(--consenso-tenue);font-size:.9333em}
-.consenso-sw{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px 0 0;cursor:pointer}
-.consenso-sw input{width:24px;height:24px;margin:0;accent-color:var(--consenso-accento);cursor:pointer}
-.consenso-sw input:disabled{cursor:default}
-.consenso details{margin-top:2px;font-size:.9333em;color:var(--consenso-tenue)}
-.consenso summary{cursor:pointer;min-height:44px;padding:10px 0;width:max-content;max-width:100%}
-.consenso details ul{margin:4px 0 0 18px}
+.consenso-cat strong{display:block;font-size:1em;font-weight:600;color:var(--consenso-testo)}
+.consenso-cat span{display:block;margin-top:2px;color:var(--consenso-nota);font-size:14px}
+.consenso-sw{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:44px;margin-right:-6px;cursor:pointer}
+.consenso-sw input{-webkit-appearance:none;appearance:none;position:relative;width:40px;height:24px;margin:0;border-radius:999px;background:var(--consenso-pulsante-bordo);border:1px solid var(--consenso-pulsante-bordo);cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.consenso-sw input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .18s cubic-bezier(.23,1,.32,1)}
+.consenso-sw input:checked{background:var(--consenso-accento);border-color:var(--consenso-accento)}
+.consenso-sw input:checked::after{transform:translateX(16px)}
+.consenso-sw input:disabled{cursor:default;opacity:.55}
+.consenso details{margin-top:4px;font-size:14px;color:var(--consenso-nota)}
+.consenso summary{cursor:pointer;min-height:44px;padding:12px 0 4px;margin-bottom:-8px;width:max-content;max-width:100%;color:var(--consenso-tenue);font-weight:500}
+.consenso details ul{margin:6px 0 4px 18px}
+.consenso details li{margin:2px 0}
 .consenso-icona{position:fixed;left:12px;bottom:var(--consenso-icona-basso,calc(12px + env(safe-area-inset-bottom,0px)));z-index:2147482999;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.2);background:#fff;color:#161616;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .consenso-icona[hidden]{display:none}
 .consenso-icona svg{width:24px;height:24px}
 .consenso-icona[data-stato="tutti"]::after,.consenso-icona[data-stato="parziale"]::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#2da44e;border:2px solid #fff}
 .consenso-icona[data-stato="parziale"]::after{background:#d4a72c}
-.consenso h2,.consenso li{overflow-wrap:anywhere}
+.consenso h2,.consenso li,.consenso p{overflow-wrap:anywhere}
 /* Tocco da app: niente lampo azzurro, niente ritardo del doppio tocco, risposta alla pressione uguale per tutti i pulsanti. */
 .consenso button,.consenso summary,.consenso-sw,.consenso-icona{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.consenso-b,.consenso-l{transition:transform .12s cubic-bezier(.23,1,.32,1),filter .12s}
+.consenso-b,.consenso-l,.consenso-x{transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .15s ease,color .15s ease,border-color .15s ease}
 .consenso-b:active,.consenso-l:active{transform:scale(.97)}
-@media (hover:hover) and (pointer:fine){.consenso-b:hover{filter:brightness(1.08)}.consenso-x:hover,.consenso-l:hover{background:rgba(127,127,127,.18)}}
-@media (min-width:560px){.consenso-l{flex:0 0 auto;margin-left:auto}.consenso-cat~.consenso-azioni .consenso-l{flex:1 1 100%;margin-left:0}}
-@media (max-height:500px){.consenso-card{padding:12px 16px}.consenso p{margin-bottom:8px}.consenso-cat~.consenso-azioni{bottom:-12px;margin:0 -16px -12px;padding:8px 16px 12px}}
-/* Contrasto elevato (Windows): i pulsanti restano riconoscibili come pulsanti. */
-@media (forced-colors:active){.consenso-card{border-color:CanvasText}.consenso-x{border-color:ButtonText}}
-@media (prefers-reduced-motion:no-preference){.consenso-card{animation:consenso-su .2s cubic-bezier(.23,1,.32,1)}@keyframes consenso-su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+@media (hover:hover) and (pointer:fine){.consenso-b:hover{background:var(--consenso-pulsante-hover)}.consenso-x:hover{background:var(--consenso-pulsante);color:var(--consenso-testo)}.consenso-l:hover{color:var(--consenso-testo)}.consenso-cat~.consenso-azioni .consenso-l:hover{filter:brightness(1.08);color:var(--consenso-testo-accento)}}
+/* Da tablet in su: card compatta in basso a destra, non al centro della pagina; le preferenze restano al centro. */
+@media (min-width:720px){.consenso{left:auto;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));justify-content:flex-end}.consenso-card{width:420px}.consenso.consenso-pannello{left:24px;justify-content:center}.consenso-card[aria-modal="true"]{width:100%}}
+@media (max-width:420px){.consenso-card{padding:16px}.consenso p.consenso-nota{margin-bottom:14px}.consenso h2{margin-bottom:6px}.consenso-x{top:4px;right:4px}.consenso-cat~.consenso-azioni{bottom:-16px;margin:14px -16px -16px;padding:12px 16px 16px}}
+@media (max-height:500px){.consenso-card{padding:12px 16px}.consenso p{margin-bottom:6px}.consenso p.consenso-nota{margin-bottom:10px}.consenso-cat~.consenso-azioni{bottom:-12px;margin:12px -16px -12px;padding:8px 16px 12px}}
+/* Contrasto elevato (Windows): pulsanti e interruttori restano riconoscibili. */
+@media (forced-colors:active){.consenso-card{border-color:CanvasText}.consenso-b,.consenso-x{border:1px solid ButtonText}.consenso-sw input{appearance:auto;-webkit-appearance:auto;width:22px;height:22px}.consenso-sw input::after{display:none}}
+@media (prefers-reduced-motion:no-preference){.consenso-card{animation:consenso-su .24s cubic-bezier(.23,1,.32,1)}@keyframes consenso-su{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
 @media print{.consenso,.consenso-icona{display:none!important}}
 /* Tabelle dell'informativa: stile minimo e neutro, in :where() perch\xE9 il sito lo possa sostituire. */
 :where(.consenso-tab-wrap){overflow-x:auto;margin:0 0 16px}
@@ -61,7 +70,7 @@
   var TESTI = {
     it: {
       titolo: "Cookie su {sito}",
-      intro: "Usiamo cookie tecnici, necessari al sito. Con il tuo consenso usiamo anche {cosa}. Chiudendo con la X o rifiutando restano attivi solo i cookie tecnici e il sito funziona lo stesso; puoi cambiare idea quando vuoi da \xABRivedi le tue scelte sui cookie\xBB.",
+      intro: "Usiamo cookie tecnici, necessari al sito. Con il tuo consenso usiamo anche {cosa}.\n\nChiudendo con la X o rifiutando restano attivi solo i cookie tecnici e il sito funziona lo stesso; puoi cambiare idea quando vuoi da \xABRivedi le tue scelte sui cookie\xBB.",
       cosa_statistiche: "strumenti di statistica per contare le visite",
       cosa_marketing: "strumenti di marketing per misurare la pubblicit\xE0",
       e: "e",
@@ -112,7 +121,7 @@
     },
     en: {
       titolo: "Cookies on {sito}",
-      intro: "We use technical cookies that the site needs. With your consent we also use {cosa}. If you close with the X or reject, only technical cookies stay active and the site works just the same; you can change your mind at any time from \u201CReview your cookie choices\u201D.",
+      intro: "We use technical cookies that the site needs. With your consent we also use {cosa}.\n\nIf you close with the X or reject, only technical cookies stay active and the site works just the same; you can change your mind at any time from \u201CReview your cookie choices\u201D.",
       cosa_statistiche: "analytics tools to count visits",
       cosa_marketing: "marketing tools to measure advertising",
       e: "and",
@@ -701,8 +710,9 @@
       }
       var card = el("div", { "class": "consenso-card", role: "dialog", "aria-modal": "false", "aria-labelledby": "consenso-titolo", "aria-describedby": "consenso-desc" });
       card.appendChild(el("h2", { id: "consenso-titolo" }, titolo));
-      var x2 = bottone("consenso-x", "\xD7", suX);
+      var x2 = bottone("consenso-x", "", suX);
       x2.setAttribute("aria-label", stato ? t.chiudi_solo : t.chiudi);
+      x2.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       card.appendChild(x2);
       radice.appendChild(card);
       radice.addEventListener("keydown", function(e) {
@@ -736,9 +746,18 @@
     }
     function mostraBanner() {
       var card = contenitore(formato(t.titolo, { sito: cfg.nome || cfg.sito || window.location.hostname }), chiudiConX);
-      var p = el("p", { id: "consenso-desc" }, formato(t.intro, { cosa: cosaUsiamo() }));
-      linkInformativa(p);
+      var parti = formato(t.intro, { cosa: cosaUsiamo() }).split(/\n\s*\n/);
+      var p = el("p", { id: "consenso-desc" }, parti[0].trim());
       card.appendChild(p);
+      var resto = parti.slice(1).join(" ").trim();
+      if (resto) {
+        var nota = el("p", { id: "consenso-nota", "class": "consenso-nota" }, resto);
+        linkInformativa(nota);
+        card.appendChild(nota);
+        card.setAttribute("aria-describedby", "consenso-desc consenso-nota");
+      } else {
+        linkInformativa(p);
+      }
       var azioni = el("div", { "class": "consenso-azioni" });
       azioni.appendChild(bottone("consenso-b", t.rifiuta, function() {
         scegli(false, false, "rifiuta");
@@ -807,6 +826,7 @@
       }));
       card.appendChild(azioni);
       card.setAttribute("aria-modal", "true");
+      radice.className += " consenso-pannello";
       radice.addEventListener("keydown", function(e) {
         if (e.key !== "Tab") {
           return;
@@ -1072,7 +1092,7 @@
         }
       },
       esc,
-      versione: "0.1.0"
+      versione: "0.2.0"
     };
     window.Consenso = api;
     function initDaTesto(testo, origine) {
