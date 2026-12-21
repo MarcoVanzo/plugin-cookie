@@ -1,6 +1,6 @@
 {
   "name": "plugin-cookie",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Modulo consensi cookie senza dipendenze, configurabile per sito (sostituisce Cookiebot).",
   "license": "MIT",
