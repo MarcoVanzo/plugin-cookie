@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { prepara, registro, cookieNomi, banner } from './aiuto.js';
 
-// axe misura il contrasto: aspetta la fine dell'animazione di comparsa.
+// Aspetta la fine dell'animazione di comparsa (contrasto per axe, misure di posizione).
 const fermo = (page) => banner(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 
 test.describe('prima della scelta', () => {
@@ -256,6 +256,8 @@ test.describe('interfaccia', () => {
     test('il banner sta nello schermo e non blocca il contenuto', async ({ page }) => {
         await prepara(page);
         await page.goto('/demo/');
+        // La comparsa parte da translateY(10px): misurare a metà animazione dà falsi fuori-schermo (issue #5).
+        await fermo(page);
         const box = await banner(page).boundingBox();
         const vp = page.viewportSize();
         expect(box.x).toBeGreaterThanOrEqual(0);
